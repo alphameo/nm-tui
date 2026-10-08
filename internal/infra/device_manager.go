@@ -79,7 +79,7 @@ type DeviceManager interface {
 	// DisableNetworking disables all networking on device
 	DisableNetworking(ctx context.Context) error
 
-	// GetRadioStatus returns status of wifi and Wireless Wide Area Network on device
+	// GetRadioStatus returns status of Wi-Fi and Wireless Wide Area Network on device
 	GetRadioStatus(ctx context.Context) (RadioStatus, error)
 
 	// EnableWWAN enables Wireless Wide Area Network on device
@@ -88,10 +88,10 @@ type DeviceManager interface {
 	// DisableWWAN disables Wireless Wide Area Network on device
 	DisableWWAN(ctx context.Context) error
 
-	// EnableWifi enables wifi on device
+	// EnableWifi enables Wi-Fi on device
 	EnableWifi(ctx context.Context) error
 
-	// DisableWifi disables wifi on device
+	// DisableWifi disables Wi-Fi on device
 	DisableWifi(ctx context.Context) error
 
 	// DeviceInfo returns srting with device info from cli tool
