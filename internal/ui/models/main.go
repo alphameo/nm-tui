@@ -168,7 +168,7 @@ func (m *MainModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case IntervalRescanMsg:
 		var cmds []tea.Cmd
 		if m.networks.indicatorState == NetsDone {
-			cmds = append(cmds, m.networks.rescanCmd())
+			cmds = append(cmds, m.networks.rescanNetsCmd())
 		}
 		if m.device.indicatorState == DeviceDone {
 			cmds = append(cmds, RescanDeviceCmd())
