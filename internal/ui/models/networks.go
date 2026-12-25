@@ -8,7 +8,7 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 )
@@ -68,8 +68,8 @@ type NetworksModel struct {
 
 	focuses focus.Group
 
-	netMngr infra.NetworksManager
-	portal  infra.CaptivePortalOpener
+	netMngr NetworksManager
+	portal  CaptivePortalOpener
 
 	keys networksKeyMap
 
@@ -80,8 +80,8 @@ func NewNetworksModel(
 	wifiAvailable *AvailableNetworksModel,
 	wifiSaved *NetworkProfilesModel,
 	keys networksKeyMap,
-	networksManager infra.NetworksManager,
-	portalOpener infra.CaptivePortalOpener,
+	networksManager NetworksManager,
+	portalOpener CaptivePortalOpener,
 ) *NetworksModel {
 	s := newDefaultSpinner()
 	w := &NetworksModel{
@@ -348,7 +348,7 @@ type AvailableNetwork struct {
 	Band          float64
 	Rate          float64
 	LookingDevice string
-	NetworkMode   infra.NetworkMode
+	NetworkMode   domain.NetworkMode
 	ProfileExists bool
 }
 

@@ -4,35 +4,36 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
+	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 
-// NetworksMiddleware implements infra.NetworksManager by delegating to the
+// NetworksMiddleware implements [models.NetworksManager] by delegating to the
 // wrapped implementation. Successes are logged at Debug level, failures at
 // Error level along with the exit code of the failed command when the error
 // is an [*exec.ExitError].
 type NetworksMiddleware struct {
 	middleware
 
-	networks infra.NetworksManager
+	networks models.NetworksManager
 }
 
-// NewNetworks returns a *NetworksMiddleware wrapping the given manager.
-func NewNetworks(logger *slog.Logger, networks infra.NetworksManager) *NetworksMiddleware {
+// NewNetworks returns a [*NetworksMiddleware] wrapping the given manager.
+func NewNetworks(logger *slog.Logger, networks models.NetworksManager) *NetworksMiddleware {
 	return &NetworksMiddleware{
-		middleware: middleware{logger: logger, prefix: "networks"},
-		networks:   networks,
+		logger: logger, prefix: "networks",
+		networks: networks,
 	}
 }
 
-func (m *NetworksMiddleware) ListNetworksWithRescan(ctx context.Context) ([]infra.AvailableNetwork, error) {
-	return callResult(m.middleware, "scan_networks", func() ([]infra.AvailableNetwork, error) {
+func (m *NetworksMiddleware) ListNetworksWithRescan(ctx context.Context) ([]domain.AvailableNetwork, error) {
+	return callResult(m.middleware, "scan_networks", func() ([]domain.AvailableNetwork, error) {
 		return m.networks.ListNetworksWithRescan(ctx)
 	})
 }
 
-func (m *NetworksMiddleware) ListNetworks(ctx context.Context) ([]infra.AvailableNetwork, error) {
-	return callResult(m.middleware, "list_networks", func() ([]infra.AvailableNetwork, error) {
+func (m *NetworksMiddleware) ListNetworks(ctx context.Context) ([]domain.AvailableNetwork, error) {
+	return callResult(m.middleware, "list_networks", func() ([]domain.AvailableNetwork, error) {
 		return m.networks.ListNetworks(ctx)
 	})
 }
@@ -43,8 +44,8 @@ func (m *NetworksMiddleware) ListProfileNames(ctx context.Context) ([]string, er
 	})
 }
 
-func (m *NetworksMiddleware) ListProfiles(ctx context.Context) ([]infra.NetworkProfileShort, error) {
-	return callResult(m.middleware, "list_profiles", func() ([]infra.NetworkProfileShort, error) {
+func (m *NetworksMiddleware) ListProfiles(ctx context.Context) ([]domain.NetworkProfileShort, error) {
+	return callResult(m.middleware, "list_profiles", func() ([]domain.NetworkProfileShort, error) {
 		return m.networks.ListProfiles(ctx)
 	})
 }
@@ -105,13 +106,13 @@ func (m *NetworksMiddleware) GetProfilePassword(ctx context.Context, name string
 	})
 }
 
-func (m *NetworksMiddleware) GetProfile(ctx context.Context, name string) (infra.NetworkProfile, error) {
-	return callResult(m.middleware, "get_profile", func() (infra.NetworkProfile, error) {
+func (m *NetworksMiddleware) GetProfile(ctx context.Context, name string) (domain.NetworkProfile, error) {
+	return callResult(m.middleware, "get_profile", func() (domain.NetworkProfile, error) {
 		return m.networks.GetProfile(ctx, name)
 	})
 }
 
-func (m *NetworksMiddleware) UpdateProfile(ctx context.Context, name string, info infra.UpdateNetworkProfile) error {
+func (m *NetworksMiddleware) UpdateProfile(ctx context.Context, name string, info domain.UpdateNetworkProfile) error {
 	return m.call("update_profile", func() error {
 		return m.networks.UpdateProfile(ctx, name, info)
 	})

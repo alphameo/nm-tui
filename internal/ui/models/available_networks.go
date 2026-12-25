@@ -9,7 +9,6 @@ import (
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
 )
@@ -77,7 +76,7 @@ type AvailableNetworksModel struct {
 
 	keys availableNetworksKeyMap
 
-	netMngr infra.NetworksManager
+	netMngr NetworksManager
 
 	focusedStyle lipgloss.Style
 	bluredStyle  lipgloss.Style
@@ -85,7 +84,7 @@ type AvailableNetworksModel struct {
 
 func NewAvailableNetworksModel(
 	keys availableNetworksKeyMap,
-	networksManager infra.NetworksManager,
+	networksManager NetworksManager,
 ) *AvailableNetworksModel {
 	cols := make([]table.Column, 8)
 	cols[availableNetworksCfg.stateColIdx] = table.Column{

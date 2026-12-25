@@ -1,26 +1,26 @@
 package models
 
 import (
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 )
 
-func ConvertNetworkMode(mode infra.NetworkMode) string {
+func ConvertNetworkMode(mode domain.NetworkMode) string {
 	switch mode {
-	case infra.NetworkAccessPoint:
+	case domain.NetworkAccessPoint:
 		return styles.SymbolAccessPoint
-	case infra.NetworkInfra:
+	case domain.NetworkInfra:
 		return styles.SymbolInfra
-	case infra.NetworkMesh:
+	case domain.NetworkMesh:
 		return styles.SymbolMesh
-	case infra.NetworkAdHoc:
+	case domain.NetworkAdHoc:
 		return styles.SymbolAdHoc
 	default:
 		return "?"
 	}
 }
 
-func convertAvailableNetwork(record infra.AvailableNetwork) AvailableNetwork {
+func convertAvailableNetwork(record domain.AvailableNetwork) AvailableNetwork {
 	return AvailableNetwork{
 		SSID:          record.SSID,
 		Active:        record.Active,
@@ -33,7 +33,7 @@ func convertAvailableNetwork(record infra.AvailableNetwork) AvailableNetwork {
 	}
 }
 
-func convertAvailableNetworks(records []infra.AvailableNetwork) []AvailableNetwork {
+func convertAvailableNetworks(records []domain.AvailableNetwork) []AvailableNetwork {
 	out := make([]AvailableNetwork, len(records))
 	for i, record := range records {
 		out[i] = convertAvailableNetwork(record)
@@ -41,7 +41,7 @@ func convertAvailableNetworks(records []infra.AvailableNetwork) []AvailableNetwo
 	return out
 }
 
-func convertNetworkProfileShort(record infra.NetworkProfileShort) NetworkProfileShort {
+func convertNetworkProfileShort(record domain.NetworkProfileShort) NetworkProfileShort {
 	return NetworkProfileShort{
 		Name:   record.Name,
 		UUID:   record.UUID,
@@ -51,7 +51,7 @@ func convertNetworkProfileShort(record infra.NetworkProfileShort) NetworkProfile
 	}
 }
 
-func convertNetworkProfileShorts(records []infra.NetworkProfileShort) []NetworkProfileShort {
+func convertNetworkProfileShorts(records []domain.NetworkProfileShort) []NetworkProfileShort {
 	out := make([]NetworkProfileShort, len(records))
 	for i, record := range records {
 		out[i] = convertNetworkProfileShort(record)

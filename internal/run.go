@@ -11,9 +11,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/alphameo/nm-tui/internal/config"
-	"github.com/alphameo/nm-tui/internal/infra/logging"
 	"github.com/alphameo/nm-tui/internal/infra/nm"
 	"github.com/alphameo/nm-tui/internal/infra/portal"
+	"github.com/alphameo/nm-tui/internal/logging"
 	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 

@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
 )
 
 // Opener opens captive portal login pages using the default browser.
@@ -37,11 +37,11 @@ func (p *Opener) getGatewayIP(ctx context.Context) (net.IP, error) {
 	ipargs := []string{"--oneline", "route", "get", "1.1.1.1"}
 	route, err := exec.CommandContext(ctx, "ip", ipargs...).Output()
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", infra.ErrGetGatewayIP, err)
+		return nil, fmt.Errorf("%w: %w", domain.ErrGetGatewayIP, err)
 	}
 	out := strings.Split(string(route), " ")
 	if len(out) < 3 {
-		return nil, fmt.Errorf("%w: unexpected format", infra.ErrGetGatewayIP)
+		return nil, fmt.Errorf("%w: unexpected format", domain.ErrGetGatewayIP)
 	}
 	return net.ParseIP(out[2]), nil
 }
@@ -62,7 +62,7 @@ func (p *Opener) openURL(ctx context.Context, url string) error {
 		cmd = "cmd"
 		args = []string{"/c", "start"}
 	default:
-		return fmt.Errorf("%w: %s", infra.ErrUnsupportedPlarform, runtime.GOOS)
+		return fmt.Errorf("%w: %s", domain.ErrUnsupportedPlatform, runtime.GOOS)
 	}
 
 	args = append(args, url)

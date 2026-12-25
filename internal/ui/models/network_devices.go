@@ -5,7 +5,7 @@ import (
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 )
@@ -55,13 +55,13 @@ type NetworkDevicesModel struct {
 
 	keys networkDevicesKeyMap
 
-	connMngr infra.DeviceManager
+	connMngr DeviceManager
 
 	focusedStyle lipgloss.Style
 	bluredStyle  lipgloss.Style
 }
 
-func NewNetworkDevicesModel(keys networkDevicesKeyMap, deviceManager infra.DeviceManager) *NetworkDevicesModel {
+func NewNetworkDevicesModel(keys networkDevicesKeyMap, deviceManager DeviceManager) *NetworkDevicesModel {
 	cols := make([]table.Column, 4)
 	cols[networkDevicesCfg.deviceColIdx] = table.Column{
 		Title: networkDevicesCfg.deviceColTitle,
@@ -200,7 +200,7 @@ func (m *NetworkDevicesModel) View() string {
 	)
 }
 
-func (m *NetworkDevicesModel) setProfiles(list []infra.NetworkDevice) {
+func (m *NetworkDevicesModel) setProfiles(list []domain.NetworkDevice) {
 	rows := []table.Row{}
 	for _, device := range list {
 		row := make([]string, 4)

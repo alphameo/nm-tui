@@ -7,7 +7,6 @@ import (
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
@@ -24,11 +23,11 @@ var deviceInfoCfg = deviceInfoConfig{
 type DeviceInfoModel struct {
 	viewport viewport.Model
 
-	devMngr infra.DeviceManager
+	devMngr DeviceManager
 	Style   lipgloss.Style
 }
 
-func NewDeviceInfoModel(deviceManager infra.DeviceManager) *DeviceInfoModel {
+func NewDeviceInfoModel(deviceManager DeviceManager) *DeviceInfoModel {
 	info := newDefaultViewport()
 	model := &DeviceInfoModel{
 		viewport: info,

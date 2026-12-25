@@ -9,8 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/infra"
-	"github.com/alphameo/nm-tui/internal/infra/logging"
+	"github.com/alphameo/nm-tui/internal/domain"
+	"github.com/alphameo/nm-tui/internal/logging"
+	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 
 type record struct {
@@ -45,14 +46,14 @@ func newCapture(level slog.Level) *captureHandler {
 }
 
 type wifiStub struct {
-	infra.NetworksManager
+	models.NetworksManager
 
 	scanErr    error
 	connectErr error
 	pass       string
 }
 
-func (s *wifiStub) ListNetworksWithRescan(context.Context) ([]infra.AvailableNetwork, error) {
+func (s *wifiStub) ListNetworksWithRescan(context.Context) ([]domain.AvailableNetwork, error) {
 	return nil, s.scanErr
 }
 

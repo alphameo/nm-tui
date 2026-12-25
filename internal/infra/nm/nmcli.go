@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/infra"
 )
 
@@ -37,14 +38,15 @@ func (n *CLI) run(ctx context.Context, opErr error, args ...string) ([]byte, err
 	return out, nil
 }
 
-func (n *CLI) ListNetworkDevices(ctx context.Context) ([]infra.NetworkDevice, error) {
+// ListNetworkDevices returns info about network devices.
+func (n *CLI) ListNetworkDevices(ctx context.Context) ([]domain.NetworkDevice, error) {
 	args := []string{"-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device", "status"}
-	out, err := n.run(ctx, infra.ErrListNetworkDevices, args...)
+	out, err := n.run(ctx, domain.ErrListNetworkDevices, args...)
 	if err != nil {
 		return nil, err
 	}
 
-	var res []infra.NetworkDevice
+	var res []domain.NetworkDevice
 	lines := strings.SplitSeq(string(out), "\n")
 	for line := range lines {
 		if line == "" {
@@ -56,7 +58,7 @@ func (n *CLI) ListNetworkDevices(ctx context.Context) ([]infra.NetworkDevice, er
 			continue
 		}
 
-		res = append(res, infra.NetworkDevice{
+		res = append(res, domain.NetworkDevice{
 			Device:     parts[0],
 			Type:       parts[1],
 			State:      parts[2],
@@ -68,12 +70,13 @@ func (n *CLI) ListNetworkDevices(ctx context.Context) ([]infra.NetworkDevice, er
 
 const listNetworksFlags = "SSID,IN-USE,SECURITY,SIGNAL,BAND,RATE,DEVICE,MODE"
 
-func (n *CLI) ListNetworksWithRescan(ctx context.Context) ([]infra.AvailableNetwork, error) {
+// ListNetworksWithRescan returns list of networks able to be connected.
+func (n *CLI) ListNetworksWithRescan(ctx context.Context) ([]domain.AvailableNetwork, error) {
 	args := []string{
 		"-t", "-f", listNetworksFlags,
 		"device", "wifi", "list", "--rescan", "yes",
 	}
-	out, err := n.run(ctx, infra.ErrScanNetworks, args...)
+	out, err := n.run(ctx, domain.ErrScanNetworks, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -81,12 +84,13 @@ func (n *CLI) ListNetworksWithRescan(ctx context.Context) ([]infra.AvailableNetw
 	return parseNetworks(string(out))
 }
 
-func (n *CLI) ListNetworks(ctx context.Context) ([]infra.AvailableNetwork, error) {
+// ListNetworks returns cached list of networks able to be connected.
+func (n *CLI) ListNetworks(ctx context.Context) ([]domain.AvailableNetwork, error) {
 	args := []string{
 		"-t", "-f", listNetworksFlags,
 		"device", "wifi", "list",
 	}
-	out, err := n.run(ctx, infra.ErrListNetworks, args...)
+	out, err := n.run(ctx, domain.ErrListNetworks, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -94,8 +98,8 @@ func (n *CLI) ListNetworks(ctx context.Context) ([]infra.AvailableNetwork, error
 	return parseNetworks(string(out))
 }
 
-func parseNetworks(networks string) ([]infra.AvailableNetwork, error) {
-	var res []infra.AvailableNetwork
+func parseNetworks(networks string) ([]domain.AvailableNetwork, error) {
+	var res []domain.AvailableNetwork
 	var errs []error
 	lines := strings.SplitSeq(networks, "\n")
 	for line := range lines {
@@ -131,7 +135,7 @@ func parseNetworks(networks string) ([]infra.AvailableNetwork, error) {
 			netErrs = append(netErrs, err)
 		}
 
-		res = append(res, infra.AvailableNetwork{
+		res = append(res, domain.AvailableNetwork{
 			SSID:          ssid,
 			Active:        parts[1] == "*",
 			SecurityMode:  parts[2],
@@ -180,16 +184,17 @@ func parseBandGHz(token string) (float64, error) {
 	return v, nil
 }
 
-func (n *CLI) ListProfiles(ctx context.Context) ([]infra.NetworkProfileShort, error) {
+// ListProfiles returns saved connections.
+func (n *CLI) ListProfiles(ctx context.Context) ([]domain.NetworkProfileShort, error) {
 	args := []string{"-t", "-f", "UUID,NAME,STATE", "connection", "show"}
-	out, err := n.run(ctx, infra.ErrListProfiles, args...)
+	out, err := n.run(ctx, domain.ErrListProfiles, args...)
 	if err != nil {
 		return nil, err
 	}
 
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	var res []infra.NetworkProfileShort
+	var res []domain.NetworkProfileShort
 	lines := strings.SplitSeq(string(out), "\n")
 	for line := range lines {
 		if line == "" {
@@ -212,19 +217,19 @@ func (n *CLI) ListProfiles(ctx context.Context) ([]infra.NetworkProfileShort, er
 			ssid = ""
 		}
 		wg.Add(1)
-		wifi := infra.NetworkProfileShort{
+		wifi := domain.NetworkProfileShort{
 			UUID:   uuid,
 			Name:   name,
 			SSID:   ssid,
 			Active: parts[2] == "activated",
-			Mode:   infra.NetworkNil,
+			Mode:   domain.NetworkNil,
 		}
 		res = append(res, wifi)
 		go func(idx int) {
 			defer wg.Done()
 			mode, err := n.getProfileMode(ctx, name)
 			if err != nil {
-				mode = infra.NetworkNil
+				mode = domain.NetworkNil
 			}
 			mu.Lock()
 			defer mu.Unlock()
@@ -237,6 +242,7 @@ func (n *CLI) ListProfiles(ctx context.Context) ([]infra.NetworkProfileShort, er
 	return res, nil
 }
 
+// CreateConnectionProfile creates specified connection profile.
 func (n *CLI) CreateConnectionProfile(ctx context.Context, name, ssid, password string, hidden bool) error {
 	hiddenStr := "no"
 	if hidden {
@@ -256,55 +262,65 @@ func (n *CLI) CreateConnectionProfile(ctx context.Context, name, ssid, password 
 		"wifi-sec.key-mgmt", keyMgmt,
 		"wifi-sec.psk", password,
 	}
-	_, err := n.run(ctx, infra.ErrCreateWifiConnection, args...)
+	_, err := n.run(ctx, domain.ErrCreateWifiConnection, args...)
 	return err
 }
 
+// ConnectToNetwork creates network connection.
 func (n *CLI) ConnectToNetwork(ctx context.Context, ssid, password string) error {
 	args := []string{
 		"device", "wifi", "connect", ssid,
 		"password", password,
 	}
-	_, err := n.run(ctx, infra.ErrConnectToNetwork, args...)
+	_, err := n.run(ctx, domain.ErrConnectToNetwork, args...)
 	return err
 }
 
+// TryActivateNetwork connects to the network by SSID. Uses credentials from the corresponding profile if
+// corresponding profile exists, or cretes profile if does not.
 func (n *CLI) TryActivateNetwork(ctx context.Context, ssid string) error {
 	args := []string{
 		"device", "wifi", "connect", ssid,
 	}
-	_, err := n.run(ctx, infra.ErrTryActivateNetwork, args...)
+	_, err := n.run(ctx, domain.ErrTryActivateNetwork, args...)
 	return err
 }
 
+// ActivateProfile activates network profile with given name: connects to network or enables hotspot.
+// name can be ID or UUID.
 func (n *CLI) ActivateProfile(ctx context.Context, id string) error {
 	args := []string{"connection", "up", id}
-	_, err := n.run(ctx, infra.ErrActivateProfile, args...)
+	_, err := n.run(ctx, domain.ErrActivateProfile, args...)
 	return err
 }
 
+// DeactivateProfile deactivates network profile with given name: disconnects to network or disnables hotspot.
+// name can be ID or UUID.
 func (n *CLI) DeactivateProfile(ctx context.Context, id string) error {
 	args := []string{"connection", "down", id}
-	_, err := n.run(ctx, infra.ErrDeactivateProfile, args...)
+	_, err := n.run(ctx, domain.ErrDeactivateProfile, args...)
 	return err
 }
 
+// ListProfileNames returns names of saved connections.
 func (n *CLI) ListProfileNames(ctx context.Context) ([]string, error) {
 	args := []string{"-t", "-f", "NAME", "connection", "show"}
-	out, err := n.run(ctx, infra.ErrListProfileNames, args...)
+	out, err := n.run(ctx, domain.ErrListProfileNames, args...)
 	if err != nil {
 		return nil, err
 	}
 	return strings.Split(string(out), "\n"), nil
 }
 
+// GetProfilePassword gives password of saved network profile with given name.
+// name can be ID or UUID.
 func (n *CLI) GetProfilePassword(ctx context.Context, id string) (string, error) {
 	args := []string{
 		"-s", "-m", "tabular",
 		"-t", "-f", "802-11-wireless-security.psk",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, infra.ErrGetProfilePassword, args...)
+	out, err := n.run(ctx, domain.ErrGetProfilePassword, args...)
 	if err != nil {
 		return "", err
 	}
@@ -317,7 +333,7 @@ func (n *CLI) getProfileSSID(ctx context.Context, id string) (string, error) {
 		"-t", "-f", "802-11-wireless.ssid",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: ssid", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: ssid", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return "", err
 	}
@@ -330,7 +346,7 @@ func (n *CLI) getProfileID(ctx context.Context, uuid string) (string, error) {
 		"-t", "-f", "connection.id",
 		"connection", "show", uuid,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: ssid", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: ssid", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return "", err
 	}
@@ -343,7 +359,7 @@ func (n *CLI) getProfileUUID(ctx context.Context, id string) (string, error) {
 		"-t", "-f", "connection.uuid",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: ssid", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: ssid", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return "", err
 	}
@@ -356,7 +372,7 @@ func (n *CLI) getProfileAutoconn(ctx context.Context, id string) (bool, error) {
 		"-t", "-f", "connection.autoconnect",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: autoconnection", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: autoconnection", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return false, err
 	}
@@ -369,7 +385,7 @@ func (n *CLI) getProfileHidden(ctx context.Context, id string) (bool, error) {
 		"-t", "-f", "802-11-wireless.hidden",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: autoconnection", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: autoconnection", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return false, err
 	}
@@ -382,14 +398,14 @@ func (n *CLI) getProfileAutoconnPriority(ctx context.Context, id string) (int, e
 		"-t", "-f", "connection.autoconnect-priority",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: autoconnection priority", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: autoconnection priority", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return 0, err
 	}
 	autoconnectResp := strings.TrimSpace(string(out))
 	autoconnectPriority, err := strconv.Atoi(autoconnectResp)
 	if err != nil {
-		return 0, fmt.Errorf("%w: autoconnection priority: %w", infra.ErrGetProfileProperty, err)
+		return 0, fmt.Errorf("%w: autoconnection priority: %w", domain.ErrGetProfileProperty, err)
 	}
 	return autoconnectPriority, nil
 }
@@ -400,46 +416,46 @@ func (n *CLI) getProfileActive(ctx context.Context, id string) (bool, error) {
 		"-t", "-f", "GENERAL.STATE",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: is active", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: is active", domain.ErrGetProfileProperty), args...)
 	if err != nil {
 		return false, err
 	}
 	return strings.TrimSpace(string(out)) == "activated", nil
 }
 
-func (n *CLI) getProfileMode(ctx context.Context, id string) (infra.NetworkMode, error) {
+func (n *CLI) getProfileMode(ctx context.Context, id string) (domain.NetworkMode, error) {
 	args := []string{
 		"-m", "tabular",
 		"-t", "-f", "802-11-wireless.mode",
 		"connection", "show", id,
 	}
-	out, err := n.run(ctx, fmt.Errorf("%w: mode", infra.ErrGetProfileProperty), args...)
+	out, err := n.run(ctx, fmt.Errorf("%w: mode", domain.ErrGetProfileProperty), args...)
 	if err != nil {
-		return infra.NetworkNil, err
+		return domain.NetworkNil, err
 	}
 	res := strings.TrimSpace(string(out))
 	mode, err := parseNetworkMode(res)
 	if err != nil {
-		return infra.NetworkNil, fmt.Errorf("%w: mode: %w", infra.ErrGetProfileProperty, err)
+		return domain.NetworkNil, fmt.Errorf("%w: mode: %w", domain.ErrGetProfileProperty, err)
 	}
 	return mode, nil
 }
 
-func parseNetworkMode(mode string) (infra.NetworkMode, error) {
-	var res infra.NetworkMode
+func parseNetworkMode(mode string) (domain.NetworkMode, error) {
+	var res domain.NetworkMode
 	switch strings.ToLower(mode) {
 	case "infrastructure", "infra":
-		res = infra.NetworkInfra
+		res = domain.NetworkInfra
 	case "ap":
-		res = infra.NetworkAccessPoint
+		res = domain.NetworkAccessPoint
 	case "adhoc":
-		res = infra.NetworkAdHoc
+		res = domain.NetworkAdHoc
 	case "mesh":
-		res = infra.NetworkMesh
+		res = domain.NetworkMesh
 	}
 
-	if res == infra.NetworkNil {
-		return infra.NetworkNil, fmt.Errorf("can't parse network mode: got %q", mode)
+	if res == domain.NetworkNil {
+		return domain.NetworkNil, fmt.Errorf("can't parse network mode: got %q", mode)
 	}
 	return res, nil
 }
@@ -454,10 +470,13 @@ func setFetchResult[T any](mu *sync.Mutex, errs *[]error, dst *T, value T, err e
 	*dst = value
 }
 
+// GetProfile gives information about saved network with given name.
+// name can be ID or UUID.
+//
 //nolint:funlen // close undevidable operations
-func (n *CLI) GetProfile(ctx context.Context, id string) (infra.NetworkProfile, error) {
+func (n *CLI) GetProfile(ctx context.Context, id string) (domain.NetworkProfile, error) {
 	var errs []error
-	info := infra.NetworkProfile{}
+	info := domain.NetworkProfile{}
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 
@@ -527,13 +546,15 @@ func (n *CLI) GetProfile(ctx context.Context, id string) (infra.NetworkProfile, 
 			}
 		}
 		bigErrStr := sb.String()
-		return infra.NetworkProfile{}, fmt.Errorf("%w for %s: %s", infra.ErrGetProfile, id, bigErrStr)
+		return domain.NetworkProfile{}, fmt.Errorf("%w for %s: %s", domain.ErrGetProfile, id, bigErrStr)
 	}
 
 	return info, nil
 }
 
-func (n *CLI) UpdateProfile(ctx context.Context, id string, info infra.UpdateNetworkProfile) error {
+// UpdateProfile updates information about wifi-network with given name.
+// name can be ID or UUID.
+func (n *CLI) UpdateProfile(ctx context.Context, id string, info domain.UpdateNetworkProfile) error {
 	var keyMgmgt string
 	if len(info.Password) == 0 {
 		keyMgmgt = KeyMgmgtNone
@@ -554,19 +575,21 @@ func (n *CLI) UpdateProfile(ctx context.Context, id string, info infra.UpdateNet
 		"connection.autoconnect", autoconnect,
 		"connection.autoconnect-priority", strconv.Itoa(info.AutoconnectPriority),
 	}
-	_, err := n.run(ctx, infra.ErrUpdateProfile, args...)
+	_, err := n.run(ctx, domain.ErrUpdateProfile, args...)
 	return err
 }
 
+// DeleteProfile removes network profile with given name from saved connections.
+// name can be ID or UUID.
 func (n *CLI) DeleteProfile(ctx context.Context, id string) error {
 	args := []string{"connection", "delete", id}
-	_, err := n.run(ctx, infra.ErrDeleteProfile, args...)
+	_, err := n.run(ctx, domain.ErrDeleteProfile, args...)
 	return err
 }
 
 func (n *CLI) GetWifiStatus(ctx context.Context) (bool, error) {
 	args := []string{"radio", "wifi"}
-	out, err := n.run(ctx, infra.ErrGetWifiStatus, args...)
+	out, err := n.run(ctx, domain.ErrGetWifiStatus, args...)
 	if err != nil {
 		return false, err
 	}
@@ -575,14 +598,15 @@ func (n *CLI) GetWifiStatus(ctx context.Context) (bool, error) {
 
 func (n *CLI) GetWWANStatus(ctx context.Context) (bool, error) {
 	args := []string{"radio", "wwan"}
-	out, err := n.run(ctx, infra.ErrGetWWANStatus, args...)
+	out, err := n.run(ctx, domain.ErrGetWWANStatus, args...)
 	if err != nil {
 		return false, err
 	}
 	return strings.TrimSpace(string(out)) == "enabled", nil
 }
 
-func (n *CLI) GetRadioStatus(ctx context.Context) (infra.RadioStatus, error) {
+// GetRadioStatus returns status of Wi-Fi and Wireless Wide Area Network on device.
+func (n *CLI) GetRadioStatus(ctx context.Context) (domain.RadioStatus, error) {
 	var errs []error
 	wifi, err := n.GetWifiStatus(ctx)
 	if err != nil {
@@ -602,86 +626,95 @@ func (n *CLI) GetRadioStatus(ctx context.Context) (infra.RadioStatus, error) {
 			}
 		}
 		bigErrStr := sb.String()
-		return infra.RadioStatus{}, fmt.Errorf("%w: %s", infra.ErrGetRadioStatus, bigErrStr)
+		return domain.RadioStatus{}, fmt.Errorf("%w: %s", domain.ErrGetRadioStatus, bigErrStr)
 	}
 
-	return infra.RadioStatus{
+	return domain.RadioStatus{
 		EnabledWifi: wifi,
 		EnabledWWAN: wwan,
 	}, nil
 }
 
+// EnableWifi enables Wi-Fi on device.
 func (n *CLI) EnableWifi(ctx context.Context) error {
 	args := []string{"radio", "wifi", "on"}
-	_, err := n.run(ctx, infra.ErrEnableWifi, args...)
+	_, err := n.run(ctx, domain.ErrEnableWifi, args...)
 	return err
 }
 
+// DisableWifi disables Wi-Fi on device.
 func (n *CLI) DisableWifi(ctx context.Context) error {
 	args := []string{"radio", "wifi", "off"}
-	_, err := n.run(ctx, infra.ErrDisableWifi, args...)
+	_, err := n.run(ctx, domain.ErrDisableWifi, args...)
 	return err
 }
 
+// EnableWWAN enables Wireless Wide Area Network on device.
 func (n *CLI) EnableWWAN(ctx context.Context) error {
 	args := []string{"radio", "wwan", "on"}
-	_, err := n.run(ctx, infra.ErrEnableWWAN, args...)
+	_, err := n.run(ctx, domain.ErrEnableWWAN, args...)
 	return err
 }
 
+// DisableWWAN disables Wireless Wide Area Network on device.
 func (n *CLI) DisableWWAN(ctx context.Context) error {
 	args := []string{"radio", "wwan", "off"}
-	_, err := n.run(ctx, infra.ErrDisableWWAN, args...)
+	_, err := n.run(ctx, domain.ErrDisableWWAN, args...)
 	return err
 }
 
+// IsNetworkingEnabled returns networking status.
 func (n *CLI) IsNetworkingEnabled(ctx context.Context) (bool, error) {
 	args := []string{"networking"}
-	out, err := n.run(ctx, infra.ErrIsNetworkingEnabled, args...)
+	out, err := n.run(ctx, domain.ErrIsNetworkingEnabled, args...)
 	if err != nil {
 		return false, err
 	}
 	return strings.TrimSpace(string(out)) == "enabled", nil
 }
 
+// EnableNetworking enables all networking on device.
 func (n *CLI) EnableNetworking(ctx context.Context) error {
 	args := []string{"networking", "on"}
-	_, err := n.run(ctx, infra.ErrEnableNetworking, args...)
+	_, err := n.run(ctx, domain.ErrEnableNetworking, args...)
 	return err
 }
 
+// DisableNetworking disables all networking on device.
 func (n *CLI) DisableNetworking(ctx context.Context) error {
 	args := []string{"networking", "off"}
-	_, err := n.run(ctx, infra.ErrDisableNetworking, args...)
+	_, err := n.run(ctx, domain.ErrDisableNetworking, args...)
 	return err
 }
 
-func (n *CLI) GetConnectivityStatus(ctx context.Context) (infra.ConnectivityStatus, error) {
+// GetConnectivityStatus returns connectivity status of device.
+func (n *CLI) GetConnectivityStatus(ctx context.Context) (domain.ConnectivityStatus, error) {
 	args := []string{"networking", "connectivity", "check"}
-	out, err := n.run(ctx, infra.ErrGetConnectivityStatus, args...)
+	out, err := n.run(ctx, domain.ErrGetConnectivityStatus, args...)
 	if err != nil {
-		return infra.ConnectvityNil, err
+		return domain.ConnectivityNil, err
 	}
 	res := strings.TrimSpace(string(out))
-	var mode infra.ConnectivityStatus
+	var mode domain.ConnectivityStatus
 	switch res {
 	case "none":
-		mode = infra.ConnectivityNone
+		mode = domain.ConnectivityNone
 	case "portal":
-		mode = infra.ConnectivityPortal
+		mode = domain.ConnectivityPortal
 	case "limited":
-		mode = infra.ConnectivityLimited
+		mode = domain.ConnectivityLimited
 	case "full":
-		mode = infra.ConnectivityFull
+		mode = domain.ConnectivityFull
 	case "unknown":
-		mode = infra.ConnectivityUnknown
+		mode = domain.ConnectivityUnknown
 	}
-	if mode == infra.ConnectvityNil {
-		return infra.ConnectvityNil, fmt.Errorf("%w: got %s", infra.ErrParseConnectivity, res)
+	if mode == domain.ConnectivityNil {
+		return domain.ConnectivityNil, fmt.Errorf("%w: got %s", domain.ErrParseConnectivity, res)
 	}
 	return mode, nil
 }
 
+// CreateHotspotProfile creates new hotspot profile.
 func (n *CLI) CreateHotspotProfile(ctx context.Context, name string, ssid string, password string) error {
 	args := []string{
 		"device", "wifi", "hotspot",
@@ -689,19 +722,21 @@ func (n *CLI) CreateHotspotProfile(ctx context.Context, name string, ssid string
 		"ssid", ssid,
 		"password", password,
 	}
-	_, err := n.run(ctx, infra.ErrCreateHotspotProfile, args...)
+	_, err := n.run(ctx, domain.ErrCreateHotspotProfile, args...)
 	return err
 }
 
+// QuickHotspot activates hotspot, silently creating it's profile if not present.
 func (n *CLI) QuickHotspot(ctx context.Context) error {
 	args := []string{"device", "wifi", "hotspot"}
-	_, err := n.run(ctx, infra.ErrQuickHotspot, args...)
+	_, err := n.run(ctx, domain.ErrQuickHotspot, args...)
 	return err
 }
 
+// GetDeviceInfo returns string with device info from cli tool.
 func (n *CLI) GetDeviceInfo(ctx context.Context, name string) (string, error) {
 	args := []string{"device", "show", name}
-	out, err := n.run(ctx, infra.ErrGetDeviceInfo, args...)
+	out, err := n.run(ctx, domain.ErrGetDeviceInfo, args...)
 	if err != nil {
 		return "", err
 	}

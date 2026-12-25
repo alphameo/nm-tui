@@ -8,7 +8,6 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
@@ -39,11 +38,11 @@ type HotspotCreatorModel struct {
 
 	keys hotspotCreatorKeyMap
 
-	netMngr infra.NetworksManager
+	netMngr NetworksManager
 	Style   lipgloss.Style
 }
 
-func NewHotspotCreatorModel(keys hotspotCreatorKeyMap, networksManager infra.NetworksManager) *HotspotCreatorModel {
+func NewHotspotCreatorModel(keys hotspotCreatorKeyMap, networksManager NetworksManager) *HotspotCreatorModel {
 	model := &HotspotCreatorModel{
 		ssid:     newDefaultSSIDInput(),
 		name:     newDefaultNameInput(),

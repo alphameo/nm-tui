@@ -8,7 +8,6 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
@@ -69,7 +68,7 @@ type DeviceModel struct {
 
 	keys deviceKeyMap
 
-	connMngr infra.DeviceManager
+	connMngr DeviceManager
 
 	Style lipgloss.Style
 }
@@ -77,7 +76,7 @@ type DeviceModel struct {
 func NewDeviceModel(
 	networkDevices *NetworkDevicesModel,
 	keys deviceKeyMap,
-	deviceManager infra.DeviceManager,
+	deviceManager DeviceManager,
 ) *DeviceModel {
 	wwan := newDefaultToggle()
 

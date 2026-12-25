@@ -8,7 +8,6 @@ import (
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
 )
@@ -29,7 +28,7 @@ type NetworkProfilesModel struct {
 
 	keys networkProfilesKeyMap
 
-	netMngr infra.NetworksManager
+	netMngr NetworksManager
 
 	focusedStyle lipgloss.Style
 	bluredStyle  lipgloss.Style
@@ -65,7 +64,7 @@ var networkProfilesCfg = networkProfilesConfig{
 	uuidWidthProportion: 0.5,
 }
 
-func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager infra.NetworksManager) *NetworkProfilesModel {
+func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager NetworksManager) *NetworkProfilesModel {
 	cols := make([]table.Column, 5)
 	cols[networkProfilesCfg.stateColIdx] = table.Column{
 		Title: "State",
