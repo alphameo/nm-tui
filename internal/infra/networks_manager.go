@@ -101,55 +101,19 @@ var (
 )
 
 type NetworksManager interface {
-	// ListNetworksWithRescan returns list of networks able to be connected.
 	ListNetworksWithRescan(ctx context.Context) ([]AvailableNetwork, error)
-
-	// ListNetworks returns cached list of networks able to be connected.
 	ListNetworks(ctx context.Context) ([]AvailableNetwork, error)
-
-	// ListProfileNames returns names of saved connections.
 	ListProfileNames(ctx context.Context) ([]string, error)
-
-	// ListProfiles returns saved connections.
 	ListProfiles(ctx context.Context) ([]NetworkProfileShort, error)
-
-	// ConnectToNetwork creates network connection.
 	ConnectToNetwork(ctx context.Context, ssid, password string) error
-
-	// TryActivateNetwork connects to the network by SSID. Uses credentials from the corresponding profile if
-	// corresponding profile exists, or cretes profile if does not.
 	TryActivateNetwork(ctx context.Context, ssid string) error
-
-	// CreateConnectionProfile creates specified connection profile.
 	CreateConnectionProfile(ctx context.Context, name, ssid, password string, hidden bool) error
-
-	// CreateHotspotProfile creates new hotspot profile.
 	CreateHotspotProfile(ctx context.Context, name string, ssid string, password string) error
-
-	// QuickHotspot activates hotspot, silently creating it's profile if not present.
 	QuickHotspot(ctx context.Context) error
-
-	// DeleteProfile removes network profile with given name from saved connections.
-	// name can be ID or UUID.
 	DeleteProfile(ctx context.Context, name string) error
-
-	// ActivateProfile activates network profile with given name: connects to network or enables hotspot.
-	// name can be ID or UUID.
 	ActivateProfile(ctx context.Context, name string) error
-
-	// DeactivateProfile deactivates network profile with given name: disconnects to network or disnables hotspot.
-	// name can be ID or UUID.
 	DeactivateProfile(ctx context.Context, name string) error
-
-	// GetProfilePassword gives password of saved network profile with given name.
-	// name can be ID or UUID.
 	GetProfilePassword(ctx context.Context, name string) (string, error)
-
-	// GetProfile gives information about saved network with given name.
-	// name can be ID or UUID.
 	GetProfile(ctx context.Context, name string) (NetworkProfile, error)
-
-	// UpdateProfile updates information about wifi-network with given name.
-	// name can be ID or UUID.
 	UpdateProfile(ctx context.Context, name string, info UpdateNetworkProfile) error
 }

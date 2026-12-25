@@ -64,36 +64,15 @@ var (
 )
 
 type DeviceManager interface {
-	// ListNetworkDevices returns info about network devices
 	ListNetworkDevices(ctx context.Context) ([]NetworkDevice, error)
-
-	// GetConnectivityStatus returns connectivity status of device
 	GetConnectivityStatus(ctx context.Context) (ConnectivityStatus, error)
-
-	// IsNetworkingEnabled returns networking status
 	IsNetworkingEnabled(ctx context.Context) (bool, error)
-
-	// EnableNetworking enables all networking on device
 	EnableNetworking(ctx context.Context) error
-
-	// DisableNetworking disables all networking on device
 	DisableNetworking(ctx context.Context) error
-
-	// GetRadioStatus returns status of Wi-Fi and Wireless Wide Area Network on device
 	GetRadioStatus(ctx context.Context) (RadioStatus, error)
-
-	// EnableWWAN enables Wireless Wide Area Network on device
 	EnableWWAN(ctx context.Context) error
-
-	// DisableWWAN disables Wireless Wide Area Network on device
 	DisableWWAN(ctx context.Context) error
-
-	// EnableWifi enables Wi-Fi on device
 	EnableWifi(ctx context.Context) error
-
-	// DisableWifi disables Wi-Fi on device
 	DisableWifi(ctx context.Context) error
-
-	// DeviceInfo returns srting with device info from cli tool
 	GetDeviceInfo(ctx context.Context, name string) (string, error)
 }
