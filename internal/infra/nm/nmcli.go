@@ -692,7 +692,7 @@ func (n *CLI) GetConnectivityStatus(ctx context.Context) (domain.ConnectivitySta
 	args := []string{"networking", "connectivity", "check"}
 	out, err := n.run(ctx, domain.ErrGetConnectivityStatus, args...)
 	if err != nil {
-		return domain.ConnectvityNil, err
+		return domain.ConnectivityNil, err
 	}
 	res := strings.TrimSpace(string(out))
 	var mode domain.ConnectivityStatus
@@ -708,8 +708,8 @@ func (n *CLI) GetConnectivityStatus(ctx context.Context) (domain.ConnectivitySta
 	case "unknown":
 		mode = domain.ConnectivityUnknown
 	}
-	if mode == domain.ConnectvityNil {
-		return domain.ConnectvityNil, fmt.Errorf("%w: got %s", domain.ErrParseConnectivity, res)
+	if mode == domain.ConnectivityNil {
+		return domain.ConnectivityNil, fmt.Errorf("%w: got %s", domain.ErrParseConnectivity, res)
 	}
 	return mode, nil
 }

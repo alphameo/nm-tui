@@ -8,7 +8,7 @@ import (
 var (
 	ErrOpenCaptivePortal   = errors.New("failed to open captive portal")
 	ErrGetGatewayIP        = errors.New("failed to get gateway ip")
-	ErrUnsupportedPlarform = errors.New("unsupported platform")
+	ErrUnsupportedPlatform = errors.New("unsupported platform")
 )
 
 var (

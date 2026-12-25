@@ -62,7 +62,7 @@ func (p *Opener) openURL(ctx context.Context, url string) error {
 		cmd = "cmd"
 		args = []string{"/c", "start"}
 	default:
-		return fmt.Errorf("%w: %s", domain.ErrUnsupportedPlarform, runtime.GOOS)
+		return fmt.Errorf("%w: %s", domain.ErrUnsupportedPlatform, runtime.GOOS)
 	}
 
 	args = append(args, url)

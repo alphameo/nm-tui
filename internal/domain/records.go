@@ -3,7 +3,7 @@ package domain
 type ConnectivityStatus int
 
 const (
-	ConnectvityNil ConnectivityStatus = iota
+	ConnectivityNil ConnectivityStatus = iota
 	ConnectivityNone
 	ConnectivityPortal
 	ConnectivityLimited
