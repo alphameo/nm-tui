@@ -242,6 +242,7 @@ func (m *NetworkProfilesModel) setProfiles(list []NetworkProfileShort, err error
 	}
 
 	m.table.SetRows(rows)
+	m.table.UpdateViewport()
 
 	cmds := []tea.Cmd{SetNetworksStateCmd(NetsDone)}
 	if err != nil {

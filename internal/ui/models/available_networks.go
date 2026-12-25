@@ -283,7 +283,6 @@ func (m *AvailableNetworksModel) setAvailable(list []AvailableNetwork, err error
 	}
 
 	m.table.SetRows(rows)
-	m.table.GotoTop()
 	m.table.UpdateViewport()
 
 	cmds := []tea.Cmd{SetNetworksStateCmd(NetsDone)}
