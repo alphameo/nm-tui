@@ -8,7 +8,7 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 
-// NetworksMiddleware implements models.NetworksManager by delegating to the
+// NetworksMiddleware implements [models.NetworksManager] by delegating to the
 // wrapped implementation. Successes are logged at Debug level, failures at
 // Error level along with the exit code of the failed command when the error
 // is an [*exec.ExitError].
@@ -18,7 +18,7 @@ type NetworksMiddleware struct {
 	networks models.NetworksManager
 }
 
-// NewNetworks returns a *NetworksMiddleware wrapping the given manager.
+// NewNetworks returns a [*NetworksMiddleware] wrapping the given manager.
 func NewNetworks(logger *slog.Logger, networks models.NetworksManager) *NetworksMiddleware {
 	return &NetworksMiddleware{
 		logger: logger, prefix: "networks",
