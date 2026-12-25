@@ -1,4 +1,4 @@
-// Package logging wraps the infra managers and emits a structured log
+// Package logging wraps the manager implementstions from models and emits a structured log
 // record for every call.
 package logging
 
