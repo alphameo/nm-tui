@@ -8,7 +8,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/alphameo/nm-tui/internal/config"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/models/tabview"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
@@ -66,9 +65,9 @@ type MainModel struct {
 }
 
 func NewMainModel(
-	networksManager infra.NetworksManager,
-	deviceManager infra.DeviceManager,
-	portalOpener infra.CaptivePortalOpener,
+	networksManager NetworksManager,
+	deviceManager DeviceManager,
+	portalOpener CaptivePortalOpener,
 	cfg config.Config,
 ) (*MainModel, error) {
 	err := styles.Init(cfg)

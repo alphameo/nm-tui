@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 
 // PortalMiddleware implements infra.CaptivePortalOpener by delegating to the
@@ -14,14 +14,14 @@ import (
 type PortalMiddleware struct {
 	middleware
 
-	portal infra.CaptivePortalOpener
+	portal models.CaptivePortalOpener
 }
 
 // NewPortal returns a *PortalMiddleware wrapping the given opener.
-func NewPortal(logger *slog.Logger, portal infra.CaptivePortalOpener) *PortalMiddleware {
+func NewPortal(logger *slog.Logger, portal models.CaptivePortalOpener) *PortalMiddleware {
 	return &PortalMiddleware{
-		middleware: middleware{logger: logger, prefix: "portal"},
-		portal:     portal,
+		logger: logger, prefix: "portal",
+		portal: portal,
 	}
 }
 

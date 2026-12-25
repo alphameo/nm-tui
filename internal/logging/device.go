@@ -4,35 +4,36 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
+	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 
-// DeviceMiddleware implements infra.DeviceManager by delegating to the wrapped
+// DeviceMiddleware implements models.DeviceManager by delegating to the wrapped
 // implementation. Successes are logged at Debug level, failures at Error level
 // along with the exit code of the failed command when the error is an
 // [*exec.ExitError].
 type DeviceMiddleware struct {
 	middleware
 
-	device infra.DeviceManager
+	device models.DeviceManager
 }
 
 // NewDevice returns a *DeviceMiddleware wrapping the given manager.
-func NewDevice(logger *slog.Logger, device infra.DeviceManager) *DeviceMiddleware {
+func NewDevice(logger *slog.Logger, device models.DeviceManager) *DeviceMiddleware {
 	return &DeviceMiddleware{
 		middleware: middleware{logger: logger, prefix: "device"},
 		device:     device,
 	}
 }
 
-func (m *DeviceMiddleware) ListNetworkDevices(ctx context.Context) ([]infra.NetworkDevice, error) {
-	return callResult(m.middleware, "list_devices", func() ([]infra.NetworkDevice, error) {
+func (m *DeviceMiddleware) ListNetworkDevices(ctx context.Context) ([]domain.NetworkDevice, error) {
+	return callResult(m.middleware, "list_devices", func() ([]domain.NetworkDevice, error) {
 		return m.device.ListNetworkDevices(ctx)
 	})
 }
 
-func (m *DeviceMiddleware) GetConnectivityStatus(ctx context.Context) (infra.ConnectivityStatus, error) {
-	return callResult(m.middleware, "get_connectivity_status", func() (infra.ConnectivityStatus, error) {
+func (m *DeviceMiddleware) GetConnectivityStatus(ctx context.Context) (domain.ConnectivityStatus, error) {
+	return callResult(m.middleware, "get_connectivity_status", func() (domain.ConnectivityStatus, error) {
 		return m.device.GetConnectivityStatus(ctx)
 	})
 }
@@ -55,8 +56,8 @@ func (m *DeviceMiddleware) DisableNetworking(ctx context.Context) error {
 	})
 }
 
-func (m *DeviceMiddleware) GetRadioStatus(ctx context.Context) (infra.RadioStatus, error) {
-	return callResult(m.middleware, "get_radio_status", func() (infra.RadioStatus, error) {
+func (m *DeviceMiddleware) GetRadioStatus(ctx context.Context) (domain.RadioStatus, error) {
+	return callResult(m.middleware, "get_radio_status", func() (domain.RadioStatus, error) {
 		return m.device.GetRadioStatus(ctx)
 	})
 }

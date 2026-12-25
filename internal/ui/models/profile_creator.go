@@ -8,7 +8,6 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
@@ -41,11 +40,11 @@ type ProfileCreatorModel struct {
 
 	keys profileCreatorKeyMap
 
-	netMngr infra.NetworksManager
+	netMngr NetworksManager
 	Style   lipgloss.Style
 }
 
-func NewProfileCreatorModel(keys profileCreatorKeyMap, networksManager infra.NetworksManager) *ProfileCreatorModel {
+func NewProfileCreatorModel(keys profileCreatorKeyMap, networksManager NetworksManager) *ProfileCreatorModel {
 	model := &ProfileCreatorModel{
 		ssid:     newDefaultSSIDInput(),
 		name:     newDefaultNameInput(),

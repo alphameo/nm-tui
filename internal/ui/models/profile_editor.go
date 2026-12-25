@@ -9,7 +9,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
@@ -50,11 +50,11 @@ type ProfileEditorModel struct {
 
 	keys profileEditorKeyMap
 
-	netMngr infra.NetworksManager
+	netMngr NetworksManager
 	Style   lipgloss.Style
 }
 
-func NewProfileEditorModel(keys profileEditorKeyMap, networksManager infra.NetworksManager) *ProfileEditorModel {
+func NewProfileEditorModel(keys profileEditorKeyMap, networksManager NetworksManager) *ProfileEditorModel {
 	autoconnPrior := newDefaultInput()
 	autoconnPrior.SetWidth(4)
 	autoconnPrior.Validate = autoconnectPriorityValidator
@@ -250,7 +250,7 @@ func (m *ProfileEditorModel) saveProfileInfoCmd() tea.Cmd {
 				),
 			)
 		}
-		info := infra.UpdateNetworkProfile{
+		info := domain.UpdateNetworkProfile{
 			Name:                m.name.Value(),
 			Password:            m.password.Value(),
 			Autoconnect:         m.autoconnect.Value(),
