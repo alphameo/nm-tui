@@ -13,14 +13,35 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type profileCreatorConfig struct {
-	title string
+	title       string
+	ssidIdx     int
+	nameIdx     int
+	pwIdx       int
+	hiddenIdx   int
+	windowID    string
+	ssidID      string
+	nameID      string
+	pwID        string
+	hiddenBtnID string
+	hiddenLblID string
 }
 
 var profileCreatorCfg = profileCreatorConfig{
-	title: "Create Network Profile",
+	title:       "Create Network Profile",
+	ssidIdx:     0,
+	nameIdx:     1,
+	pwIdx:       2,
+	hiddenIdx:   3,
+	windowID:    "window",
+	ssidID:      "ssid",
+	nameID:      "name",
+	pwID:        "password",
+	hiddenBtnID: "hidden-button",
+	hiddenLblID: "hidden-label",
 }
 
 type profileCreatorKeyMap struct {
@@ -57,12 +78,11 @@ func NewProfileCreatorModel(keys profileCreatorKeyMap, networksManager NetworksM
 		Style:   lipgloss.NewStyle(),
 	}
 
-	inp := []focus.Focusable{
-		&model.ssid,
-		&model.name,
-		&model.password,
-		&model.hidden,
-	}
+	inp := make([]focus.Focusable, 4)
+	inp[profileCreatorCfg.ssidIdx] = &model.ssid
+	inp[profileCreatorCfg.nameIdx] = &model.name
+	inp[profileCreatorCfg.pwIdx] = &model.password
+	inp[profileCreatorCfg.hiddenIdx] = &model.hidden
 	model.focuses = *focus.NewGroup(inp)
 
 	return model
@@ -90,7 +110,8 @@ func (m *ProfileCreatorModel) Init() tea.Cmd {
 }
 
 func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd) {
-	if msg, ok := msg.(tea.KeyPressMsg); ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		switch {
 		case key.Matches(msg, m.keys.next):
 			return m, m.focuses.FocusCycleNextCmd()
@@ -111,6 +132,29 @@ func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd
 				ClosePopupCmd(),
 				m.createProfileCmd(),
 			)
+		}
+	case tea.MouseReleaseMsg:
+		if !zone.Get(profileCreatorCfg.windowID).InBounds(msg) {
+			return m, ClosePopupCmd()
+		}
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
+		if zone.Get(profileCreatorCfg.ssidID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(profileCreatorCfg.ssidIdx)
+		}
+		if zone.Get(profileCreatorCfg.nameID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(profileCreatorCfg.nameIdx)
+		}
+		if zone.Get(profileCreatorCfg.pwID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx)
+		}
+
+		if zone.Get(profileCreatorCfg.hiddenLblID).InBounds(msg) {
+			if zone.Get(profileCreatorCfg.hiddenBtnID).InBounds(msg) {
+				m.hidden.SetValue(!m.hidden.Value())
+			}
+			return m, m.focuses.SetFocusIdx(profileCreatorCfg.hiddenIdx)
 		}
 	}
 
@@ -135,22 +179,26 @@ func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd
 func (m *ProfileCreatorModel) View() string {
 	ssid := styles.ViewInputWithValidation(&m.ssid)
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
+	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
 	name := styles.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
+	name = zone.Mark(profileCreatorCfg.nameID, name)
 
 	password := styles.ViewInputWithValidation(&m.password)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
+	password = zone.Mark(profileCreatorCfg.pwID, password)
 
 	hidden := m.hidden.View()
+	hidden = zone.Mark(profileCreatorCfg.hiddenBtnID, hidden)
 	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden ", hidden)
+	hidden = zone.Mark(profileCreatorCfg.hiddenLblID, hidden)
 
-	fields := []string{
-		ssid,
-		name,
-		password,
-		hidden,
-	}
+	fields := make([]string, 4)
+	fields[profileCreatorCfg.ssidIdx] = ssid
+	fields[profileCreatorCfg.nameIdx] = name
+	fields[profileCreatorCfg.pwIdx] = password
+	fields[profileCreatorCfg.hiddenIdx] = hidden
 
 	view := lipgloss.JoinVertical(
 		lipgloss.Left,
@@ -159,7 +207,7 @@ func (m *ProfileCreatorModel) View() string {
 
 	view = m.Style.Render(view)
 	title := styles.DefaultStyle.Render(renderer.RenderTitle(profileCreatorCfg.title))
-	return compositor.Compose(
+	view = compositor.Compose(
 		title,
 		view,
 		compositor.Center,
@@ -167,6 +215,9 @@ func (m *ProfileCreatorModel) View() string {
 		0,
 		0,
 	)
+	view = zone.Mark(profileCreatorCfg.windowID, view)
+
+	return view
 }
 
 func (m *ProfileCreatorModel) createProfileCmd() tea.Cmd {
