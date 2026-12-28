@@ -16,16 +16,16 @@ import (
 
 type networksConfig struct {
 	availableNetsIdx int
-	savedNetsIdx     int
+	profilesIdx      int
 	availableNetsID  string
-	savedNetsID      string
+	profilesID       string
 }
 
 var networksCfg = networksConfig{
 	availableNetsIdx: 0,
-	savedNetsIdx:     1,
+	profilesIdx:      1,
 	availableNetsID:  "available-nets",
-	savedNetsID:      "saved-nets",
+	profilesID:       "profiles",
 }
 
 type networksKeyMap struct {
@@ -114,7 +114,7 @@ func NewNetworksModel(
 
 	wins := make([]focus.Focusable, 2)
 	wins[networksCfg.availableNetsIdx] = w.available
-	wins[networksCfg.savedNetsIdx] = w.profiles
+	wins[networksCfg.profilesIdx] = w.profiles
 	w.focuses = *focus.NewGroup(wins)
 	return w
 }
@@ -196,10 +196,24 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 			return m, nil
 		}
 		if zone.Get(networksCfg.availableNetsID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(networksCfg.availableNetsIdx)
+			var cmds []tea.Cmd
+			cmds = append(cmds, m.focuses.SetFocusIdx(networksCfg.availableNetsIdx))
+
+			var cmd tea.Cmd
+			m.available, cmd = m.available.Update(msg)
+			cmds = append(cmds, cmd)
+
+			return m, tea.Batch(cmds...)
 		}
-		if zone.Get(networksCfg.savedNetsID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(networksCfg.savedNetsIdx)
+		if zone.Get(networksCfg.profilesID).InBounds(msg) {
+			var cmds []tea.Cmd
+			cmds = append(cmds, m.focuses.SetFocusIdx(networksCfg.profilesIdx))
+
+			var cmd tea.Cmd
+			m.profiles, cmd = m.profiles.Update(msg)
+			cmds = append(cmds, cmd)
+
+			return m, tea.Batch(cmds...)
 		}
 	case RescanNetworksMsg:
 		return m, m.rescanNetsCmd()
@@ -229,14 +243,14 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 func (m *NetworksModel) View() string {
 	availableView := m.available.View()
 	availableView = zone.Mark("available-nets", availableView)
-	savedView := m.profiles.View()
-	savedView = zone.Mark("saved-nets", savedView)
+	profilesView := m.profiles.View()
+	profilesView = zone.Mark("saved-nets", profilesView)
 
 	statusline := m.indicatorView()
 	view := lipgloss.JoinVertical(
 		lipgloss.Center,
 		availableView,
-		savedView,
+		profilesView,
 		statusline,
 	)
 	return m.Style.Render(view)
