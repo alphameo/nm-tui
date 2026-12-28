@@ -12,18 +12,25 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type connectorConfig struct {
-	title   string
-	nameIdx int
-	pwIdx   int
+	title    string
+	nameIdx  int
+	pwIdx    int
+	windowID string
+	nameID   string
+	pwID     string
 }
 
 var connectorCfg = connectorConfig{
-	title:   "Connect to Network",
-	nameIdx: 0,
-	pwIdx:   1,
+	title:    "Connect to Network",
+	nameIdx:  0,
+	pwIdx:    1,
+	windowID: "window",
+	nameID:   "name",
+	pwID:     "password",
 }
 
 type connectorKeyMap struct {
@@ -86,7 +93,8 @@ func (m *ConnectorModel) Init() tea.Cmd {
 }
 
 func (m *ConnectorModel) Update(msg tea.Msg) (*ConnectorModel, tea.Cmd) {
-	if msg, ok := msg.(tea.KeyPressMsg); ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		switch {
 		case key.Matches(msg, m.keys.next):
 			return m, m.focuses.FocusCycleNextCmd()
@@ -108,6 +116,16 @@ func (m *ConnectorModel) Update(msg tea.Msg) (*ConnectorModel, tea.Cmd) {
 				m.connectToNetworkCmd(),
 			)
 		}
+	case tea.MouseReleaseMsg:
+		if !zone.Get(connectorCfg.windowID).InBounds(msg) {
+			return m, ClosePopupCmd()
+		}
+		if zone.Get(connectorCfg.nameID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(connectorCfg.nameIdx)
+		}
+		if zone.Get(connectorCfg.pwID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(connectorCfg.pwIdx)
+		}
 	}
 
 	var cmd tea.Cmd
@@ -128,9 +146,11 @@ func (m *ConnectorModel) View() string {
 
 	name := styles.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
+	name = zone.Mark(connectorCfg.nameID, name)
 
 	password := styles.ViewInputWithValidation(&m.password)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
+	password = zone.Mark(connectorCfg.pwID, password)
 
 	fields := []string{
 		ssid,
@@ -145,7 +165,7 @@ func (m *ConnectorModel) View() string {
 
 	view = m.Style.Render(view)
 	title := styles.DefaultStyle.Render(renderer.RenderTitle(connectorCfg.title))
-	return compositor.Compose(
+	view = compositor.Compose(
 		title,
 		view,
 		compositor.Center,
@@ -153,6 +173,8 @@ func (m *ConnectorModel) View() string {
 		0,
 		0,
 	)
+	view = zone.Mark(connectorCfg.windowID, view)
+	return view
 }
 
 func (m *ConnectorModel) connectToNetworkCmd() tea.Cmd {
