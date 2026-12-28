@@ -120,6 +120,9 @@ func (m *ConnectorModel) Update(msg tea.Msg) (*ConnectorModel, tea.Cmd) {
 		if !zone.Get(connectorCfg.windowID).InBounds(msg) {
 			return m, ClosePopupCmd()
 		}
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
 		if zone.Get(connectorCfg.nameID).InBounds(msg) {
 			return m, m.focuses.SetFocusIdx(connectorCfg.nameIdx)
 		}
