@@ -80,5 +80,7 @@ func ssidValidator(input string) error {
 func newDefaultViewport() viewport.Model {
 	viewport := viewport.New()
 	viewport.Style = styles.DefaultStyle
+	viewport.MouseWheelDelta = 1
+	viewport.FillHeight = true
 	return viewport
 }
