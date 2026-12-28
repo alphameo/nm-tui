@@ -12,6 +12,7 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type helpKeyMap struct {
@@ -19,10 +20,14 @@ type helpKeyMap struct {
 }
 
 type helpConfig struct {
-	title string
+	title    string
+	windowID string
 }
 
-var helpCfg = helpConfig{title: "Help"}
+var helpCfg = helpConfig{
+	title:    "Help",
+	windowID: "window",
+}
 
 type HelpModel struct {
 	viewport viewport.Model
@@ -80,8 +85,13 @@ func (m *HelpModel) Init() tea.Cmd {
 }
 
 func (m *HelpModel) Update(msg tea.Msg) (*HelpModel, tea.Cmd) {
-	if msg, ok := msg.(tea.KeyPressMsg); ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		if key.Matches(msg, m.keys.quit) {
+			return m, ClosePopupCmd()
+		}
+	case tea.MouseReleaseMsg:
+		if !zone.Get(helpCfg.windowID).InBounds(msg) {
 			return m, ClosePopupCmd()
 		}
 	}
@@ -104,6 +114,8 @@ func (m *HelpModel) View() string {
 		0,
 		0,
 	)
+	view = zone.Mark(confirmCfg.windowID, view)
+
 	return view
 }
 
