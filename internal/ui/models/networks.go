@@ -11,7 +11,22 @@ import (
 	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
+
+type networksConfig struct {
+	availableNetsIdx int
+	savedNetsIdx     int
+	availableNetsID  string
+	savedNetsID      string
+}
+
+var networksCfg = networksConfig{
+	availableNetsIdx: 0,
+	savedNetsIdx:     1,
+	availableNetsID:  "available-nets",
+	savedNetsID:      "saved-nets",
+}
 
 type networksKeyMap struct {
 	winNext           key.Binding
@@ -97,7 +112,9 @@ func NewNetworksModel(
 		Style:   lipgloss.NewStyle(),
 	}
 
-	wins := []focus.Focusable{w.available, w.profiles}
+	wins := make([]focus.Focusable, 2)
+	wins[networksCfg.availableNetsIdx] = w.available
+	wins[networksCfg.savedNetsIdx] = w.profiles
 	w.focuses = *focus.NewGroup(wins)
 	return w
 }
@@ -174,6 +191,16 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 		case key.Matches(msg, m.keys.quickHotspot):
 			return m, m.quickHotspot()
 		}
+	case tea.MouseReleaseMsg:
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
+		if zone.Get(networksCfg.availableNetsID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(networksCfg.availableNetsIdx)
+		}
+		if zone.Get(networksCfg.savedNetsID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(networksCfg.savedNetsIdx)
+		}
 	case RescanNetworksMsg:
 		return m, m.rescanNetsCmd()
 	case QuickRescanNetworksMsg:
@@ -201,7 +228,9 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 
 func (m *NetworksModel) View() string {
 	availableView := m.available.View()
+	availableView = zone.Mark("available-nets", availableView)
 	savedView := m.profiles.View()
+	savedView = zone.Mark("saved-nets", savedView)
 
 	statusline := m.indicatorView()
 	view := lipgloss.JoinVertical(
