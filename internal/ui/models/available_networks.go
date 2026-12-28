@@ -315,10 +315,14 @@ func SetAvailableNetworksStateCmd(state networksState) tea.Cmd {
 }
 
 func (m *AvailableNetworksModel) activateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= availableNetworksCfg.ssidColIdx {
+		return nil
+	}
+	ssid := row[availableNetworksCfg.ssidColIdx]
 	return tea.Sequence(
 		SetNetworksStateCmd(NetsActivating),
 		func() tea.Msg {
-			ssid := m.table.SelectedRow()[availableNetworksCfg.ssidColIdx]
 			err := m.netMngr.TryActivateNetwork(context.Background(), ssid)
 			if err != nil {
 				return tea.Batch(
@@ -336,10 +340,14 @@ func (m *AvailableNetworksModel) activateConnToSelectedCmd() tea.Cmd {
 }
 
 func (m *AvailableNetworksModel) deactivateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= availableNetworksCfg.ssidColIdx {
+		return nil
+	}
+	name := row[availableNetworksCfg.ssidColIdx]
 	return tea.Sequence(
 		SetNetworksStateCmd(NetsDeactivating),
 		func() tea.Msg {
-			name := m.table.SelectedRow()[availableNetworksCfg.ssidColIdx]
 			err := m.netMngr.DeactivateProfile(context.Background(), name)
 			if err != nil {
 				return tea.Batch(

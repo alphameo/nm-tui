@@ -15,14 +15,35 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type profileEditorConfig struct {
-	title string
+	title               string
+	nameIdx             int
+	pwIdx               int
+	autoconnIdx         int
+	autoconnPriorityIdx int
+	windowID            string
+	nameID              string
+	pwID                string
+	autoconnBtnID       string
+	autoconnLblID       string
+	autoconnPriorityID  string
 }
 
 var profileEditorCfg = profileEditorConfig{
-	title: "Saved Network Profile",
+	title:               "Saved Network Profile",
+	nameIdx:             0,
+	pwIdx:               1,
+	autoconnIdx:         2,
+	autoconnPriorityIdx: 3,
+	windowID:            "window",
+	nameID:              "name",
+	pwID:                "password",
+	autoconnBtnID:       "autoconnect-button",
+	autoconnLblID:       "autoconnect-label",
+	autoconnPriorityID:  "autoconnect-priority",
 }
 
 type profileEditorKeyMap struct {
@@ -74,12 +95,12 @@ func NewProfileEditorModel(keys profileEditorKeyMap, networksManager NetworksMan
 		netMngr: networksManager,
 		Style:   lipgloss.NewStyle(),
 	}
-	inp := []focus.Focusable{
-		&model.name,
-		&model.password,
-		&model.autoconnect,
-		&model.autoconnPriority,
-	}
+
+	inp := make([]focus.Focusable, 4)
+	inp[profileEditorCfg.nameIdx] = &model.name
+	inp[profileEditorCfg.pwIdx] = &model.password
+	inp[profileEditorCfg.autoconnIdx] = &model.autoconnect
+	inp[profileEditorCfg.autoconnPriorityIdx] = &model.autoconnPriority
 	model.focuses = *focus.NewGroup(inp)
 
 	return model
@@ -128,7 +149,8 @@ func (m *ProfileEditorModel) Init() tea.Cmd {
 }
 
 func (m *ProfileEditorModel) Update(msg tea.Msg) (*ProfileEditorModel, tea.Cmd) {
-	if msg, ok := msg.(tea.KeyPressMsg); ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		switch {
 		case key.Matches(msg, m.keys.next):
 			return m, m.focuses.FocusCycleNextCmd()
@@ -149,6 +171,29 @@ func (m *ProfileEditorModel) Update(msg tea.Msg) (*ProfileEditorModel, tea.Cmd) 
 				ClosePopupCmd(),
 				m.saveProfileInfoCmd(),
 			)
+		}
+	case tea.MouseReleaseMsg:
+		if !zone.Get(profileEditorCfg.windowID).InBounds(msg) {
+			return m, ClosePopupCmd()
+		}
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
+		if zone.Get(profileEditorCfg.nameID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(profileEditorCfg.nameIdx)
+		}
+		if zone.Get(profileEditorCfg.pwID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(profileEditorCfg.pwIdx)
+		}
+
+		if zone.Get(profileEditorCfg.autoconnLblID).InBounds(msg) {
+			if zone.Get(profileEditorCfg.autoconnBtnID).InBounds(msg) {
+				m.autoconnect.SetValue(!m.autoconnect.Value())
+			}
+			return m, m.focuses.SetFocusIdx(profileEditorCfg.autoconnIdx)
+		}
+		if zone.Get(profileEditorCfg.autoconnPriorityID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(profileEditorCfg.autoconnPriorityIdx)
 		}
 	}
 
@@ -183,18 +228,23 @@ func (m *ProfileEditorModel) View() string {
 
 	name := styles.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
+	name = zone.Mark(profileEditorCfg.nameID, name)
 
 	password := styles.ViewInputWithValidation(&m.password)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
+	password = zone.Mark(profileEditorCfg.pwID, password)
 
 	mode := styles.BoldStyle.Render(m.mode)
 	mode = lipgloss.JoinHorizontal(lipgloss.Center, "Mode     ", mode)
 
 	autoconn := m.autoconnect.View()
+	autoconn = zone.Mark(profileEditorCfg.autoconnBtnID, autoconn)
 	autoconn = lipgloss.JoinHorizontal(lipgloss.Center, "Autoconnect  ", autoconn)
+	autoconn = zone.Mark(profileEditorCfg.autoconnLblID, autoconn)
 
 	autoconnPrior := styles.ViewInputWithValidation(&m.autoconnPriority)
 	autoconnPrior = lipgloss.JoinHorizontal(lipgloss.Center, "  - priority ", autoconnPrior)
+	autoconnPrior = zone.Mark(profileEditorCfg.autoconnPriorityID, autoconnPrior)
 
 	hidden := m.hiddenView()
 	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden   ", hidden)
@@ -214,7 +264,7 @@ func (m *ProfileEditorModel) View() string {
 
 	view = m.Style.Render(view)
 	title := styles.DefaultStyle.Render(renderer.RenderTitle(profileEditorCfg.title))
-	return compositor.Compose(
+	view = compositor.Compose(
 		title,
 		view,
 		compositor.Center,
@@ -222,6 +272,9 @@ func (m *ProfileEditorModel) View() string {
 		0,
 		0,
 	)
+	view = zone.Mark(profileCreatorCfg.windowID, view)
+
+	return view
 }
 
 func (m *ProfileEditorModel) connectionView() string {

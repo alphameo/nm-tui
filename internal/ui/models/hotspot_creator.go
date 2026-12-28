@@ -12,14 +12,29 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type hotspotCreatorConfig struct {
-	title string
+	title    string
+	ssidIdx  int
+	nameIdx  int
+	pwIdx    int
+	windowID string
+	ssidID   string
+	nameID   string
+	pwID     string
 }
 
 var hotspotCreatorCfg = hotspotCreatorConfig{
-	title: "Create Hotspot Profile",
+	title:    "Create Hotspot Profile",
+	ssidIdx:  0,
+	nameIdx:  1,
+	pwIdx:    2,
+	windowID: "window",
+	ssidID:   "ssid",
+	nameID:   "name",
+	pwID:     "password",
 }
 
 type hotspotCreatorKeyMap struct {
@@ -52,11 +67,10 @@ func NewHotspotCreatorModel(keys hotspotCreatorKeyMap, networksManager NetworksM
 		Style:    lipgloss.NewStyle(),
 	}
 
-	inp := []focus.Focusable{
-		&model.ssid,
-		&model.name,
-		&model.password,
-	}
+	inp := make([]focus.Focusable, 3)
+	inp[hotspotCreatorCfg.ssidIdx] = &model.ssid
+	inp[hotspotCreatorCfg.nameIdx] = &model.name
+	inp[hotspotCreatorCfg.pwIdx] = &model.password
 	model.focuses = *focus.NewGroup(inp)
 
 	return model
@@ -81,7 +95,8 @@ func (m *HotspotCreatorModel) Init() tea.Cmd {
 }
 
 func (m *HotspotCreatorModel) Update(msg tea.Msg) (*HotspotCreatorModel, tea.Cmd) {
-	if msg, ok := msg.(tea.KeyPressMsg); ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		switch {
 		case key.Matches(msg, m.keys.next):
 			return m, m.focuses.FocusCycleNextCmd()
@@ -103,6 +118,22 @@ func (m *HotspotCreatorModel) Update(msg tea.Msg) (*HotspotCreatorModel, tea.Cmd
 				m.createHotspotProfileCmd(),
 			)
 		}
+	case tea.MouseReleaseMsg:
+		if !zone.Get(hotspotCreatorCfg.windowID).InBounds(msg) {
+			return m, ClosePopupCmd()
+		}
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
+		if zone.Get(hotspotCreatorCfg.ssidID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(hotspotCreatorCfg.ssidIdx)
+		}
+		if zone.Get(hotspotCreatorCfg.nameID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(hotspotCreatorCfg.nameIdx)
+		}
+		if zone.Get(hotspotCreatorCfg.pwID).InBounds(msg) {
+			return m, m.focuses.SetFocusIdx(hotspotCreatorCfg.pwIdx)
+		}
 	}
 
 	var cmd tea.Cmd
@@ -123,18 +154,20 @@ func (m *HotspotCreatorModel) Update(msg tea.Msg) (*HotspotCreatorModel, tea.Cmd
 func (m *HotspotCreatorModel) View() string {
 	ssid := styles.ViewInputWithValidation(&m.ssid)
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
+	ssid = zone.Mark(hotspotCreatorCfg.ssidID, ssid)
 
 	name := styles.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
+	name = zone.Mark(hotspotCreatorCfg.nameID, name)
 
 	password := styles.ViewInputWithValidation(&m.password)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
+	password = zone.Mark(hotspotCreatorCfg.pwID, password)
 
-	fields := []string{
-		ssid,
-		name,
-		password,
-	}
+	fields := make([]string, 4)
+	fields[hotspotCreatorCfg.ssidIdx] = ssid
+	fields[hotspotCreatorCfg.nameIdx] = name
+	fields[hotspotCreatorCfg.pwIdx] = password
 
 	view := lipgloss.JoinVertical(
 		lipgloss.Left,
@@ -143,7 +176,7 @@ func (m *HotspotCreatorModel) View() string {
 
 	view = m.Style.Render(view)
 	title := styles.DefaultStyle.Render(renderer.RenderTitle(hotspotCreatorCfg.title))
-	return compositor.Compose(
+	view = compositor.Compose(
 		title,
 		view,
 		compositor.Center,
@@ -151,6 +184,9 @@ func (m *HotspotCreatorModel) View() string {
 		0,
 		0,
 	)
+	view = zone.Mark(hotspotCreatorCfg.windowID, view)
+
+	return view
 }
 
 func (m *HotspotCreatorModel) createHotspotProfileCmd() tea.Cmd {

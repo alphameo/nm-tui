@@ -172,7 +172,11 @@ func (m *NetworkDevicesModel) Update(msg tea.Msg) (*NetworkDevicesModel, tea.Cmd
 			return m, nil
 		}
 		if key.Matches(msg, m.keys.showInfo) {
-			return m, OpenDeviceInfoCmd(m.table.SelectedRow()[networkDevicesCfg.deviceColIdx])
+			row := m.table.SelectedRow()
+			if len(row) <= networkDevicesCfg.deviceColIdx {
+				return m, nil
+			}
+			return m, OpenDeviceInfoCmd(row[networkDevicesCfg.deviceColIdx])
 		}
 	}
 

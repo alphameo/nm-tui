@@ -11,6 +11,7 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/models/tabview"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type mainConfig struct {
@@ -70,6 +71,8 @@ func NewMainModel(
 	portalOpener CaptivePortalOpener,
 	cfg config.Config,
 ) (*MainModel, error) {
+	zone.NewGlobal()
+
 	err := styles.Init(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("style initialization: %w", err)
@@ -232,8 +235,11 @@ func (m *MainModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
 
-	m.tabs, cmd = m.tabs.Update(msg)
-	cmds = append(cmds, cmd)
+	_, isMouse := msg.(tea.MouseMsg)
+	if !isMouse || m.activePopup == popupNo {
+		m.tabs, cmd = m.tabs.Update(msg)
+		cmds = append(cmds, cmd)
+	}
 
 	cmd = m.updatePopup(msg)
 	cmds = append(cmds, cmd)
@@ -376,8 +382,10 @@ func (m *MainModel) View() tea.View {
 	help := m.shortHelpView()
 	view = lipgloss.JoinVertical(lipgloss.Center, view, help)
 	view = m.Style.Render(view)
+	view = zone.Scan(view)
 	v := tea.NewView(view)
 	v.AltScreen = true
+	v.MouseMode = tea.MouseModeCellMotion
 	return v
 }
 

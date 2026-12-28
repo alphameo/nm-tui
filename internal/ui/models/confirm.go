@@ -6,7 +6,16 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
+
+type confirmConfig struct {
+	windowID string
+}
+
+var confirmCfg = confirmConfig{
+	windowID: "window",
+}
 
 type confirmKeyMap struct {
 	accept  key.Binding
@@ -33,12 +42,16 @@ func (m *ConfirmModel) Init() tea.Cmd {
 }
 
 func (m *ConfirmModel) Update(msg tea.Msg) (*ConfirmModel, tea.Cmd) {
-	keyMsg, ok := msg.(tea.KeyPressMsg)
-	if ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		switch {
-		case key.Matches(keyMsg, m.keys.accept):
+		case key.Matches(msg, m.keys.accept):
 			return m, tea.Batch(m.Action, ClosePopupCmd())
-		case key.Matches(keyMsg, m.keys.decline):
+		case key.Matches(msg, m.keys.decline):
+			return m, ClosePopupCmd()
+		}
+	case tea.MouseReleaseMsg:
+		if !zone.Get(confirmCfg.windowID).InBounds(msg) {
 			return m, ClosePopupCmd()
 		}
 	}
@@ -54,6 +67,8 @@ func (m *ConfirmModel) View() string {
 		"",
 		m.help.ShortHelpView([]key.Binding{m.keys.accept, m.keys.decline}),
 	)
+
+	view = zone.Mark(confirmCfg.windowID, view)
 	return m.styles.Render(view)
 }
 

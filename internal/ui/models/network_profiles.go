@@ -87,10 +87,7 @@ func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager Network
 		Width: len(networkProfilesCfg.uuidColTitle),
 	}
 
-	t := table.New(
-		table.WithColumns(cols),
-		table.WithFocused(true),
-	)
+	t := table.New(table.WithColumns(cols))
 
 	model := &NetworkProfilesModel{
 		table:              t,
@@ -252,10 +249,14 @@ func (m *NetworkProfilesModel) setProfiles(list []NetworkProfileShort, err error
 }
 
 func (m *NetworkProfilesModel) activateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= networkProfilesCfg.uuidColIdx {
+		return nil
+	}
+	name := row[networkProfilesCfg.uuidColIdx]
 	return tea.Sequence(
 		SetNetworksStateCmd(NetsActivating),
 		func() tea.Msg {
-			name := m.table.SelectedRow()[networkProfilesCfg.uuidColIdx]
 			err := m.netMngr.ActivateProfile(context.Background(), name)
 			if err != nil {
 				return tea.Batch(
@@ -273,9 +274,13 @@ func (m *NetworkProfilesModel) activateConnToSelectedCmd() tea.Cmd {
 }
 
 func (m *NetworkProfilesModel) deactivateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= networkProfilesCfg.uuidColIdx {
+		return nil
+	}
+	name := row[networkProfilesCfg.uuidColIdx]
 	return tea.Sequence(SetNetworksStateCmd(NetsDeactivating),
 		func() tea.Msg {
-			name := m.table.SelectedRow()[networkProfilesCfg.uuidColIdx]
 			err := m.netMngr.DeactivateProfile(context.Background(), name)
 			if err != nil {
 				return tea.Batch(
@@ -295,6 +300,9 @@ func (m *NetworkProfilesModel) deactivateConnToSelectedCmd() tea.Cmd {
 
 func (m *NetworkProfilesModel) deleteSelectedCmd() tea.Cmd {
 	row := m.table.SelectedRow()
+	if len(row) <= max(networkProfilesCfg.uuidColIdx, networkProfilesCfg.nameColIdx) {
+		return nil
+	}
 	uuid := row[networkProfilesCfg.uuidColIdx]
 	name := row[networkProfilesCfg.nameColIdx]
 	question := fmt.Sprintf("Confirm deletion of %q profile", name)

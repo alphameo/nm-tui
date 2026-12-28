@@ -11,7 +11,22 @@ import (
 	"github.com/alphameo/nm-tui/internal/domain"
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
+
+type networksConfig struct {
+	availableNetsIdx int
+	netProfilesIdx   int
+	availableNetsID  string
+	netProfilesID    string
+}
+
+var networksCfg = networksConfig{
+	availableNetsIdx: 0,
+	netProfilesIdx:   1,
+	availableNetsID:  "available-nets",
+	netProfilesID:    "net-profiles",
+}
 
 type networksKeyMap struct {
 	winNext           key.Binding
@@ -77,16 +92,16 @@ type NetworksModel struct {
 }
 
 func NewNetworksModel(
-	wifiAvailable *AvailableNetworksModel,
-	wifiSaved *NetworkProfilesModel,
+	availableNets *AvailableNetworksModel,
+	netProfiles *NetworkProfilesModel,
 	keys networksKeyMap,
 	networksManager NetworksManager,
 	portalOpener CaptivePortalOpener,
 ) *NetworksModel {
 	s := newDefaultSpinner()
 	w := &NetworksModel{
-		available: wifiAvailable,
-		profiles:  wifiSaved,
+		available: availableNets,
+		profiles:  netProfiles,
 
 		indicatorSpinner: s,
 		IndicatorStyle:   lipgloss.NewStyle(),
@@ -97,7 +112,9 @@ func NewNetworksModel(
 		Style:   lipgloss.NewStyle(),
 	}
 
-	wins := []focus.Focusable{w.available, w.profiles}
+	wins := make([]focus.Focusable, 2)
+	wins[networksCfg.availableNetsIdx] = w.available
+	wins[networksCfg.netProfilesIdx] = w.profiles
 	w.focuses = *focus.NewGroup(wins)
 	return w
 }
@@ -112,11 +129,11 @@ func (m *NetworksModel) Resize(width, height int) {
 	indicatorStateHeight := lipgloss.Height(m.indicatorView())
 	height -= indicatorStateHeight
 
-	savedHeight := height / 2
-	availableHeight := height - savedHeight
+	profilesHeight := height / 2
+	availableHeight := height - profilesHeight
 
 	m.available.Resize(width, availableHeight)
-	m.profiles.Resize(width, savedHeight)
+	m.profiles.Resize(width, profilesHeight)
 }
 
 func (m *NetworksModel) Width() int { return m.Style.GetWidth() }
@@ -174,6 +191,22 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 		case key.Matches(msg, m.keys.quickHotspot):
 			return m, m.quickHotspot()
 		}
+	case tea.MouseReleaseMsg:
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
+		if zone.Get(networksCfg.availableNetsID).InBounds(msg) {
+			var cmd tea.Cmd
+			m.available, cmd = m.available.Update(msg)
+			focusCmd := m.focuses.SetFocusIdx(networksCfg.availableNetsIdx)
+			return m, tea.Batch(cmd, focusCmd)
+		}
+		if zone.Get(networksCfg.netProfilesID).InBounds(msg) {
+			var cmd tea.Cmd
+			m.profiles, cmd = m.profiles.Update(msg)
+			focusCmd := m.focuses.SetFocusIdx(networksCfg.netProfilesIdx)
+			return m, tea.Batch(cmd, focusCmd)
+		}
 	case RescanNetworksMsg:
 		return m, m.rescanNetsCmd()
 	case QuickRescanNetworksMsg:
@@ -201,13 +234,15 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 
 func (m *NetworksModel) View() string {
 	availableView := m.available.View()
-	savedView := m.profiles.View()
+	availableView = zone.Mark(networksCfg.availableNetsID, availableView)
+	profilesView := m.profiles.View()
+	profilesView = zone.Mark(networksCfg.netProfilesID, profilesView)
 
 	statusline := m.indicatorView()
 	view := lipgloss.JoinVertical(
 		lipgloss.Center,
 		availableView,
-		savedView,
+		profilesView,
 		statusline,
 	)
 	return m.Style.Render(view)
