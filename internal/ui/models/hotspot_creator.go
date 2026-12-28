@@ -164,11 +164,10 @@ func (m *HotspotCreatorModel) View() string {
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(hotspotCreatorCfg.pwID, password)
 
-	fields := []string{
-		ssid,
-		name,
-		password,
-	}
+	fields := make([]string, 4)
+	fields[hotspotCreatorCfg.ssidIdx] = ssid
+	fields[hotspotCreatorCfg.nameIdx] = name
+	fields[hotspotCreatorCfg.pwIdx] = password
 
 	view := lipgloss.JoinVertical(
 		lipgloss.Left,
