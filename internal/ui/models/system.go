@@ -146,11 +146,9 @@ func NewSystemModel(
 }
 
 func (m *SystemModel) Resize(width, height int) {
-	m.Style = m.Style.Width(width).Height(height)
+	m.Style = sizedStyle(m.Style, width, height)
 
-	border := m.Style.GetBorderStyle()
-	width -= border.GetLeftSize() + border.GetRightSize()
-	height -= border.GetBottomSize() + border.GetTopSize()
+	width, height = innerSize(m.Style, width, height)
 
 	controlsHeight := lipgloss.Height(m.controlsView())
 	statuslineHeight := lipgloss.Height(m.indicatorView())

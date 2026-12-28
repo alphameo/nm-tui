@@ -394,11 +394,7 @@ func (m *MainModel) Width() int { return m.Style.GetWidth() }
 func (m *MainModel) Height() int { return m.Style.GetHeight() }
 
 func (m *MainModel) Resize(width, height int) {
-	m.Style = m.Style.MaxWidth(width).MaxHeight(height)
-
-	border := m.Style.GetBorderStyle()
-	width -= border.GetLeftSize() + border.GetRightSize()
-	height -= border.GetBottomSize() + border.GetTopSize()
+	m.Style = sizedStyle(m.Style, width, height)
 
 	helpHeight := lipgloss.Height(m.shortHelpView())
 

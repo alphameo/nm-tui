@@ -55,7 +55,7 @@ func (m *DeviceInfoModel) setNewDeviceCmd(name string) tea.Cmd {
 }
 
 func (m *DeviceInfoModel) Resize(width, height int) {
-	m.Style = m.Style.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+	m.Style = sizedStyle(m.Style, width, height)
 	width, height = innerSize(m.Style, width, height)
 	resizeViewport(&m.viewport, width, height)
 }

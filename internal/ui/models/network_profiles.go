@@ -104,12 +104,10 @@ func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager Network
 }
 
 func (m *NetworkProfilesModel) Resize(width, height int) {
-	m.focusedStyle = m.focusedStyle.Width(width).Height(height)
-	m.bluredStyle = m.bluredStyle.Width(width).Height(height)
+	m.focusedStyle = sizedStyle(m.focusedStyle, width, height)
+	m.bluredStyle = sizedStyle(m.bluredStyle, width, height)
 
-	border := m.focusedStyle.GetBorderStyle()
-	width -= border.GetLeftSize() + border.GetRightSize()
-	height -= border.GetBottomSize() + border.GetTopSize()
+	width, height = innerSize(m.focusedStyle, width, height)
 
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)

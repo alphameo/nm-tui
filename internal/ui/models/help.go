@@ -60,7 +60,7 @@ func NewHelpModel(keys keyMaps) *HelpModel {
 }
 
 func (m *HelpModel) ResizeFull(width, height int) {
-	m.FullStyle = m.FullStyle.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+	m.FullStyle = sizedStyle(m.FullStyle, width, height)
 	width, height = innerSize(m.FullStyle, width, height)
 	resizeViewport(&m.viewport, width, height)
 }
