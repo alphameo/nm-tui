@@ -10,7 +10,6 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
-	"github.com/alphameo/nm-tui/internal/ui/widgets"
 )
 
 type networkProfilesKeyMap struct {
@@ -21,7 +20,7 @@ type networkProfilesKeyMap struct {
 }
 
 type NetworkProfilesModel struct {
-	table              widgets.Table
+	table              table.Model
 	focusedTableStyles table.Styles
 	bluredTableStyles  table.Styles
 
@@ -88,13 +87,7 @@ func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager Network
 		Width: len(networkProfilesCfg.uuidColTitle),
 	}
 
-	t := widgets.NewTable(widgets.WithColumns(cols))
-	t.SetOnActivate(func(row table.Row) tea.Cmd {
-		if len(row) <= networkProfilesCfg.uuidColIdx {
-			return nil
-		}
-		return OpenProfileEditorCmd(row[networkProfilesCfg.uuidColIdx])
-	})
+	t := table.New(table.WithColumns(cols))
 
 	model := &NetworkProfilesModel{
 		table:              t,
