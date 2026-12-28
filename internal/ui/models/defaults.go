@@ -7,6 +7,7 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
+	"charm.land/lipgloss/v2"
 	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 )
@@ -83,4 +84,20 @@ func newDefaultViewport() viewport.Model {
 	viewport.MouseWheelDelta = 1
 	viewport.FillHeight = true
 	return viewport
+}
+
+// innerSize subtracts a style's border and padding from the given dimensions.
+func innerSize(style lipgloss.Style, width, height int) (int, int) {
+	b := style.GetBorderStyle()
+	width -= b.GetLeftSize() + b.GetRightSize() + style.GetPaddingLeft() + style.GetPaddingRight()
+	height -= b.GetBottomSize() + b.GetTopSize() + style.GetPaddingBottom() + style.GetPaddingTop()
+	return width, height
+}
+
+// resizeViewport sets a viewport's outer style and inner content dimensions.
+func resizeViewport(v *viewport.Model, width, height int) {
+	v.Style = v.Style.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+	w, h := innerSize(v.Style, width, height)
+	v.SetWidth(w)
+	v.SetHeight(h)
 }
