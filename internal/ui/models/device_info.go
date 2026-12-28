@@ -41,7 +41,7 @@ func NewDeviceInfoModel(deviceManager SystemManager) *DeviceInfoModel {
 	return model
 }
 
-func (m *DeviceInfoModel) setNewDevice(name string) tea.Cmd {
+func (m *DeviceInfoModel) setNewDeviceCmd(name string) tea.Cmd {
 	info, err := m.sysMngr.GetDeviceInfo(context.Background(), name)
 	if err != nil {
 		return NotifyCmd(

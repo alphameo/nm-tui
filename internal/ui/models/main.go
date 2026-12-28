@@ -215,7 +215,7 @@ func (m *MainModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		)
 	case openDeviceInfoMsg:
 		return m, tea.Batch(
-			m.deviceInfo.setNewDevice(msg.deviceName),
+			m.deviceInfo.setNewDeviceCmd(msg.deviceName),
 			OpenPopupCmd(popupDeviceInfo),
 		)
 	case openHelpMsg:
