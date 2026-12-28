@@ -11,6 +11,7 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/models/tabview"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type mainConfig struct {
@@ -133,6 +134,8 @@ func NewMainModel(
 
 	help := NewHelpModel(keys)
 	help.FullStyle = styles.OverlayStyle
+
+	zone.NewGlobal()
 
 	return &MainModel{
 		tabs:         tabs,
@@ -376,8 +379,10 @@ func (m *MainModel) View() tea.View {
 	help := m.shortHelpView()
 	view = lipgloss.JoinVertical(lipgloss.Center, view, help)
 	view = m.Style.Render(view)
+	view = zone.Scan(view)
 	v := tea.NewView(view)
 	v.AltScreen = true
+	v.MouseMode = tea.MouseModeCellMotion
 	return v
 }
 
