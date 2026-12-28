@@ -71,6 +71,8 @@ func NewMainModel(
 	portalOpener CaptivePortalOpener,
 	cfg config.Config,
 ) (*MainModel, error) {
+	zone.NewGlobal()
+
 	err := styles.Init(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("style initialization: %w", err)
@@ -134,8 +136,6 @@ func NewMainModel(
 
 	help := NewHelpModel(keys)
 	help.FullStyle = styles.OverlayStyle
-
-	zone.NewGlobal()
 
 	return &MainModel{
 		tabs:         tabs,
