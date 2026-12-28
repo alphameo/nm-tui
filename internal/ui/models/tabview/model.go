@@ -127,15 +127,17 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 	if msg, ok := msg.(tea.KeyPressMsg); ok {
 		switch {
 		case key.Matches(msg, m.Keys.Next):
-			return m, m.activateTab(m.activeTab + 1)
+			m.tabOps[m.activeTab].blur()
+			m.activeTab = min(m.activeTab+1, len(m.tabOps)-1)
+			m.tabOps[m.activeTab].focus()
+			m.renderTabBar()
+			return m, m.tabOps[m.activeTab].init()
 		case key.Matches(msg, m.Keys.Prev):
-			return m, m.activateTab(m.activeTab - 1)
-		}
-	case tea.MouseReleaseMsg:
-		if msg.Button == tea.MouseLeft {
-			if idx, ok := m.tabAt(msg); ok {
-				return m, m.activateTab(idx)
-			}
+			m.tabOps[m.activeTab].blur()
+			m.activeTab = max(m.activeTab-1, 0)
+			m.tabOps[m.activeTab].focus()
+			m.renderTabBar()
+			return m, m.tabOps[m.activeTab].init()
 		}
 	}
 
@@ -160,18 +162,6 @@ func (m Model) View() string {
 }
 
 func (m *Model) ActiveTabIndex() int { return m.activeTab }
-
-func (m *Model) activateTab(idx int) tea.Cmd {
-	if idx < 0 || idx >= len(m.tabOps) || idx == m.activeTab {
-		return nil
-	}
-
-	m.tabOps[m.activeTab].blur()
-	m.activeTab = idx
-	m.tabOps[m.activeTab].focus()
-	m.renderTabBar()
-	return m.tabOps[m.activeTab].init()
-}
 
 func (m *Model) renderTabBar() {
 	if len(m.tabOps) == 0 {
