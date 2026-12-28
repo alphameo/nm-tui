@@ -10,14 +10,17 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 type deviceInfoConfig struct {
-	title string
+	title    string
+	windowID string
 }
 
 var deviceInfoCfg = deviceInfoConfig{
-	title: "Device info",
+	title:    "Device info",
+	windowID: "window",
 }
 
 type DeviceInfoModel struct {
@@ -68,6 +71,11 @@ func (m *DeviceInfoModel) Init() tea.Cmd {
 }
 
 func (m *DeviceInfoModel) Update(msg tea.Msg) (*DeviceInfoModel, tea.Cmd) {
+	if mouseMsg, ok := msg.(tea.MouseReleaseMsg); ok {
+		if !zone.Get(deviceInfoCfg.windowID).InBounds(mouseMsg) {
+			return m, ClosePopupCmd()
+		}
+	}
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
 
@@ -81,7 +89,7 @@ func (m *DeviceInfoModel) View() string {
 
 	view = m.Style.Render(view)
 	title := styles.DefaultStyle.Render(renderer.RenderTitle(deviceInfoCfg.title))
-	return compositor.Compose(
+	view = compositor.Compose(
 		title,
 		view,
 		compositor.Center,
@@ -89,4 +97,7 @@ func (m *DeviceInfoModel) View() string {
 		0,
 		0,
 	)
+	zone.Mark(deviceInfoCfg.windowID, view)
+
+	return view
 }
