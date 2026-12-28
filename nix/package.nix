@@ -10,7 +10,7 @@ buildGo127Module (finalAttrs: {
     version = "0.3.3+${rev}";
     src = ../.;
 
-    vendorHash = "sha256-qq7dbswbq+5h1iKBpohZBGEln+SsuZFnXs0RDYDhUy4=";
+    vendorHash = "sha256-gaL5jkZeT9PI0qjwkBcXFg48O4eXknsMHOdLscula9Y=";
 
     env = {
         CGO_ENABLED = 0;
