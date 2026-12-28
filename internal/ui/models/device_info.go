@@ -19,22 +19,22 @@ type deviceInfoConfig struct {
 }
 
 var deviceInfoCfg = deviceInfoConfig{
-	title:    "Device info",
+	title:    "Device Info",
 	windowID: "window",
 }
 
 type DeviceInfoModel struct {
 	viewport viewport.Model
 
-	devMngr DeviceManager
+	sysMngr SystemManager
 	Style   lipgloss.Style
 }
 
-func NewDeviceInfoModel(deviceManager DeviceManager) *DeviceInfoModel {
+func NewDeviceInfoModel(deviceManager SystemManager) *DeviceInfoModel {
 	info := newDefaultViewport()
 	model := &DeviceInfoModel{
 		viewport: info,
-		devMngr:  deviceManager,
+		sysMngr:  deviceManager,
 		Style:    lipgloss.NewStyle(),
 	}
 
@@ -42,7 +42,7 @@ func NewDeviceInfoModel(deviceManager DeviceManager) *DeviceInfoModel {
 }
 
 func (m *DeviceInfoModel) setNewDevice(name string) tea.Cmd {
-	info, err := m.devMngr.GetDeviceInfo(context.Background(), name)
+	info, err := m.sysMngr.GetDeviceInfo(context.Background(), name)
 	if err != nil {
 		return NotifyCmd(
 			fmt.Sprintf("Cannot get information about device %q", name),

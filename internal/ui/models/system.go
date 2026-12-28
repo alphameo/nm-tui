@@ -14,7 +14,7 @@ import (
 	zone "github.com/lrstanley/bubblezone/v2"
 )
 
-type deviceConfig struct {
+type systemConfig struct {
 	netDevicesIdx   int
 	wwanIdx         int
 	wifiIdx         int
@@ -29,7 +29,7 @@ type deviceConfig struct {
 	networkingLblID string
 }
 
-var deviceCfg = deviceConfig{
+var systemCfg = systemConfig{
 	netDevicesIdx:   0,
 	wwanIdx:         1,
 	wifiIdx:         2,
@@ -44,41 +44,41 @@ var deviceCfg = deviceConfig{
 	networkingLblID: "networking-label",
 }
 
-type deviceState int
+type systemState int
 
 const (
-	DeviceNil deviceState = iota
-	DeviceScanning
-	DeviceTogglingWifi
-	DeviceTogglingWWAN
-	DeviceTogglingNetworking
-	DeviceDone
+	SystemNil systemState = iota
+	SystemScanning
+	SystemTogglingWifi
+	SystemTogglingWWAN
+	SystemTogglingNetworking
+	SystemDone
 )
 
-func (s *deviceState) String() string {
+func (s *systemState) String() string {
 	switch *s {
-	case DeviceScanning:
+	case SystemScanning:
 		return "Scanning"
-	case DeviceTogglingWWAN:
+	case SystemTogglingWWAN:
 		return "Toggling WWAN"
-	case DeviceTogglingWifi:
+	case SystemTogglingWifi:
 		return "Toggling Wi-Fi"
-	case DeviceTogglingNetworking:
-		return "Toggling Wi-Fi"
-	case DeviceDone:
+	case SystemTogglingNetworking:
+		return "Toggling Networking"
+	case SystemDone:
 		return "󰄬"
 	default:
 		return "Undefined"
 	}
 }
 
-type deviceKeyMap struct {
+type systemKeyMap struct {
 	prev   key.Binding
 	next   key.Binding
 	rescan key.Binding
 }
 
-type DeviceModel struct {
+type SystemModel struct {
 	netDevices *NetworkDevicesModel
 
 	wwan       toggle.Model
@@ -88,7 +88,7 @@ type DeviceModel struct {
 	connectivity string
 
 	indicatorSpinner spinner.Model
-	indicatorState   deviceState
+	indicatorState   systemState
 	IndicatorStyle   lipgloss.Style
 
 	ControlsStyle lipgloss.Style
@@ -97,18 +97,18 @@ type DeviceModel struct {
 
 	focuses focus.Group
 
-	keys deviceKeyMap
+	keys systemKeyMap
 
-	connMngr DeviceManager
+	sysMngr SystemManager
 
 	Style lipgloss.Style
 }
 
-func NewDeviceModel(
+func NewSystemModel(
 	networkDevices *NetworkDevicesModel,
-	keys deviceKeyMap,
-	deviceManager DeviceManager,
-) *DeviceModel {
+	keys systemKeyMap,
+	sysManager SystemManager,
+) *SystemModel {
 	wwan := newDefaultToggle()
 
 	wifi := newDefaultToggle()
@@ -117,10 +117,10 @@ func NewDeviceModel(
 
 	s := newDefaultSpinner()
 
-	model := &DeviceModel{
+	model := &SystemModel{
 		netDevices:       networkDevices,
 		indicatorSpinner: s,
-		indicatorState:   DeviceDone,
+		indicatorState:   SystemDone,
 		IndicatorStyle:   lipgloss.NewStyle(),
 
 		wwan:       wwan,
@@ -130,22 +130,22 @@ func NewDeviceModel(
 		connectivity: "",
 
 		ControlsStyle: lipgloss.NewStyle().Margin(1, 0),
-		connMngr:      deviceManager,
+		sysMngr:       sysManager,
 		keys:          keys,
 		Style:         lipgloss.NewStyle(),
 	}
 
 	focuses := make([]focus.Focusable, 4)
-	focuses[deviceCfg.netDevicesIdx] = networkDevices
-	focuses[deviceCfg.wwanIdx] = &model.wwan
-	focuses[deviceCfg.wifiIdx] = &model.wifi
-	focuses[deviceCfg.networkingIdx] = &model.networking
+	focuses[systemCfg.netDevicesIdx] = networkDevices
+	focuses[systemCfg.wwanIdx] = &model.wwan
+	focuses[systemCfg.wifiIdx] = &model.wifi
+	focuses[systemCfg.networkingIdx] = &model.networking
 	model.focuses = *focus.NewGroup(focuses)
 
 	return model
 }
 
-func (m *DeviceModel) Resize(width, height int) {
+func (m *SystemModel) Resize(width, height int) {
 	m.Style = m.Style.Width(width).Height(height)
 
 	border := m.Style.GetBorderStyle()
@@ -159,19 +159,19 @@ func (m *DeviceModel) Resize(width, height int) {
 	m.netDevices.Resize(width, netDevicesHeight)
 }
 
-func (m *DeviceModel) Width() int { return m.Style.GetWidth() }
+func (m *SystemModel) Width() int { return m.Style.GetWidth() }
 
-func (m *DeviceModel) Height() int { return m.Style.GetHeight() }
+func (m *SystemModel) Height() int { return m.Style.GetHeight() }
 
-func (m *DeviceModel) Title() string { return "Device" }
+func (m *SystemModel) Title() string { return "System" }
 
-func (m *DeviceModel) Focus() { m.focus = true }
+func (m *SystemModel) Focus() { m.focus = true }
 
-func (m *DeviceModel) Blur() { m.focus = false }
+func (m *SystemModel) Blur() { m.focus = false }
 
-func (m *DeviceModel) Focused() bool { return m.focus }
+func (m *SystemModel) Focused() bool { return m.focus }
 
-func (m *DeviceModel) Init() tea.Cmd {
+func (m *SystemModel) Init() tea.Cmd {
 	return tea.Batch(
 		m.netDevices.Init(),
 		m.RescanCmd(),
@@ -179,13 +179,13 @@ func (m *DeviceModel) Init() tea.Cmd {
 	)
 }
 
-func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
+func (m *SystemModel) Update(msg tea.Msg) (*SystemModel, tea.Cmd) {
 	if !m.focus {
 		return m, nil
 	}
 
 	switch msg := msg.(type) {
-	case RescanDeviceMsg:
+	case RescanSystemMsg:
 		return m, m.RescanCmd()
 	case tea.KeyPressMsg:
 		switch {
@@ -209,32 +209,32 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 		if msg.Button != tea.MouseLeft {
 			return m, nil
 		}
-		if zone.Get(deviceCfg.netDevicesBtnID).InBounds(msg) {
+		if zone.Get(systemCfg.netDevicesBtnID).InBounds(msg) {
 			// Forward before focusing so the table sees its pre-click focus state.
 			var cmd tea.Cmd
 			m.netDevices, cmd = m.netDevices.Update(msg)
-			focusCmd := m.focuses.SetFocusIdx(deviceCfg.netDevicesIdx)
+			focusCmd := m.focuses.SetFocusIdx(systemCfg.netDevicesIdx)
 			return m, tea.Batch(cmd, focusCmd)
 		}
 		var cmds []tea.Cmd
-		if zone.Get(deviceCfg.wwanLblID).InBounds(msg) {
-			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.wwanIdx))
-			if zone.Get(deviceCfg.wwanBtnID).InBounds(msg) {
+		if zone.Get(systemCfg.wwanLblID).InBounds(msg) {
+			cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.wwanIdx))
+			if zone.Get(systemCfg.wwanBtnID).InBounds(msg) {
 				cmds = append(cmds, m.toggleWWAN())
 			}
 			return m, tea.Batch(cmds...)
 		}
-		if zone.Get(deviceCfg.wifiLblID).InBounds(msg) {
-			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.wifiIdx))
-			if zone.Get(deviceCfg.wifiBtnID).InBounds(msg) {
+		if zone.Get(systemCfg.wifiLblID).InBounds(msg) {
+			cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.wifiIdx))
+			if zone.Get(systemCfg.wifiBtnID).InBounds(msg) {
 				cmds = append(cmds, m.toggleWIFI())
 			}
 			return m, tea.Batch(cmds...)
 		}
 
-		if zone.Get(deviceCfg.networkingLblID).InBounds(msg) {
-			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.networkingIdx))
-			if zone.Get(deviceCfg.networkingBtnID).InBounds(msg) {
+		if zone.Get(systemCfg.networkingLblID).InBounds(msg) {
+			cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.networkingIdx))
+			if zone.Get(systemCfg.networkingBtnID).InBounds(msg) {
 				cmds = append(cmds, m.toggleNetworking())
 			}
 			return m, tea.Batch(cmds...)
@@ -244,7 +244,7 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
 
-	if m.indicatorState != DeviceDone {
+	if m.indicatorState != SystemDone {
 		m.indicatorSpinner, cmd = m.indicatorSpinner.Update(msg)
 		cmds = append(cmds, cmd)
 	}
@@ -264,9 +264,9 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-func (m *DeviceModel) View() string {
+func (m *SystemModel) View() string {
 	netDevices := m.netDevices.View()
-	netDevices = zone.Mark(deviceCfg.netDevicesBtnID, netDevices)
+	netDevices = zone.Mark(systemCfg.netDevicesBtnID, netDevices)
 
 	controls := m.controlsView()
 	statusline := m.indicatorView()
@@ -280,9 +280,9 @@ func (m *DeviceModel) View() string {
 	return m.Style.Render(view)
 }
 
-func (m *DeviceModel) indicatorView() string {
+func (m *SystemModel) indicatorView() string {
 	var view string
-	if m.indicatorState != DeviceDone {
+	if m.indicatorState != SystemDone {
 		view = fmt.Sprintf(
 			"%s %s",
 			m.indicatorState.String(),
@@ -294,21 +294,21 @@ func (m *DeviceModel) indicatorView() string {
 	return m.IndicatorStyle.Render(view)
 }
 
-func (m *DeviceModel) controlsView() string {
+func (m *SystemModel) controlsView() string {
 	wwan := m.wwan.View()
-	wwan = zone.Mark(deviceCfg.wwanBtnID, wwan)
+	wwan = zone.Mark(systemCfg.wwanBtnID, wwan)
 	wwan = lipgloss.JoinHorizontal(lipgloss.Center, "WWAN       ", wwan)
-	wwan = zone.Mark(deviceCfg.wwanLblID, wwan)
+	wwan = zone.Mark(systemCfg.wwanLblID, wwan)
 
 	wifi := m.wifi.View()
-	wifi = zone.Mark(deviceCfg.wifiBtnID, wifi)
+	wifi = zone.Mark(systemCfg.wifiBtnID, wifi)
 	wifi = lipgloss.JoinHorizontal(lipgloss.Center, "Wi-Fi      ", wifi)
-	wifi = zone.Mark(deviceCfg.wifiLblID, wifi)
+	wifi = zone.Mark(systemCfg.wifiLblID, wifi)
 
 	networking := m.networking.View()
-	networking = zone.Mark(deviceCfg.networkingBtnID, networking)
+	networking = zone.Mark(systemCfg.networkingBtnID, networking)
 	networking = lipgloss.JoinHorizontal(lipgloss.Center, "Networking ", networking)
-	networking = zone.Mark(deviceCfg.networkingLblID, networking)
+	networking = zone.Mark(systemCfg.networkingLblID, networking)
 
 	connectivity := styles.BoldStyle.Render(m.connectivity)
 	connectivity = fmt.Sprintf("Connectivity %s", connectivity)
@@ -325,65 +325,65 @@ func (m *DeviceModel) controlsView() string {
 	return m.ControlsStyle.Render(togglers)
 }
 
-func (m *DeviceModel) RescanCmd() tea.Cmd {
+func (m *SystemModel) RescanCmd() tea.Cmd {
 	return tea.Sequence(
-		m.setStateCmd(DeviceScanning),
+		m.setStateCmd(SystemScanning),
 		func() tea.Msg {
-			list, err := m.connMngr.ListNetworkDevices(context.Background())
+			list, err := m.sysMngr.ListNetworkDevices(context.Background())
 			if err != nil {
 				return NotifyCmd("Cannot get network devices")
 			}
 
 			m.netDevices.setProfiles(list)
 
-			radioStatus, err := m.connMngr.GetRadioStatus(context.Background())
+			radioStatus, err := m.sysMngr.GetRadioStatus(context.Background())
 			if err != nil {
 				return NotifyCmd("Cannot get radio status")
 			}
 			m.wwan.SetValue(radioStatus.EnabledWWAN)
 			m.wifi.SetValue(radioStatus.EnabledWifi)
 
-			networkingStatus, err := m.connMngr.IsNetworkingEnabled(context.Background())
+			networkingStatus, err := m.sysMngr.IsNetworkingEnabled(context.Background())
 			if err != nil {
 				return NotifyCmd("Cannot get networking status")
 			}
 			m.networking.SetValue(networkingStatus)
 
-			conStatus, err := m.connMngr.GetConnectivityStatus(context.Background())
+			conStatus, err := m.sysMngr.GetConnectivityStatus(context.Background())
 			if err != nil {
 				return NotifyCmd("Cannot get connection status")
 			}
 			m.connectivity = conStatus.String()
 
-			return m.setStateCmd(DeviceDone)
+			return m.setStateCmd(SystemDone)
 		},
 	)
 }
 
-func (m *DeviceModel) setStateCmd(state deviceState) tea.Cmd {
+func (m *SystemModel) setStateCmd(state systemState) tea.Cmd {
 	updCmd := func() tea.Msg {
 		m.indicatorState = state
 		return NilMsg{}
 	}
 
-	if state == DeviceDone {
+	if state == SystemDone {
 		return updCmd
 	}
 	return tea.Sequence(updCmd, m.indicatorSpinner.Tick)
 }
 
-func (m *DeviceModel) toggleWWAN() tea.Cmd {
-	if m.indicatorState != DeviceDone {
+func (m *SystemModel) toggleWWAN() tea.Cmd {
+	if m.indicatorState != SystemDone {
 		return nil
 	}
 	return tea.Sequence(
-		m.setStateCmd(DeviceTogglingWWAN),
+		m.setStateCmd(SystemTogglingWWAN),
 		func() tea.Msg {
 			var err error
 			if m.wwan.Value() {
-				err = m.connMngr.DisableWWAN(context.Background())
+				err = m.sysMngr.DisableWWAN(context.Background())
 			} else {
-				err = m.connMngr.EnableWWAN(context.Background())
+				err = m.sysMngr.EnableWWAN(context.Background())
 			}
 			if err != nil {
 				return NotifyCmd("Failed toggling WWAN")
@@ -394,18 +394,18 @@ func (m *DeviceModel) toggleWWAN() tea.Cmd {
 	)
 }
 
-func (m *DeviceModel) toggleWIFI() tea.Cmd {
-	if m.indicatorState != DeviceDone {
+func (m *SystemModel) toggleWIFI() tea.Cmd {
+	if m.indicatorState != SystemDone {
 		return nil
 	}
 	return tea.Sequence(
-		m.setStateCmd(DeviceTogglingWifi),
+		m.setStateCmd(SystemTogglingWifi),
 		func() tea.Msg {
 			var err error
 			if m.wifi.Value() {
-				err = m.connMngr.DisableWifi(context.Background())
+				err = m.sysMngr.DisableWifi(context.Background())
 			} else {
-				err = m.connMngr.EnableWifi(context.Background())
+				err = m.sysMngr.EnableWifi(context.Background())
 			}
 			if err != nil {
 				return NotifyCmd("Failed toggling Wi-Fi")
@@ -416,18 +416,18 @@ func (m *DeviceModel) toggleWIFI() tea.Cmd {
 	)
 }
 
-func (m *DeviceModel) toggleNetworking() tea.Cmd {
-	if m.indicatorState != DeviceDone {
+func (m *SystemModel) toggleNetworking() tea.Cmd {
+	if m.indicatorState != SystemDone {
 		return nil
 	}
 	return tea.Sequence(
-		m.setStateCmd(DeviceTogglingNetworking),
+		m.setStateCmd(SystemTogglingNetworking),
 		func() tea.Msg {
 			var err error
 			if m.networking.Value() {
-				err = m.connMngr.DisableNetworking(context.Background())
+				err = m.sysMngr.DisableNetworking(context.Background())
 			} else {
-				err = m.connMngr.EnableNetworking(context.Background())
+				err = m.sysMngr.EnableNetworking(context.Background())
 			}
 			if err != nil {
 				return NotifyCmd("Failed toggling networking")
@@ -438,10 +438,10 @@ func (m *DeviceModel) toggleNetworking() tea.Cmd {
 	)
 }
 
-type RescanDeviceMsg struct{}
+type RescanSystemMsg struct{}
 
-func RescanDeviceCmd() tea.Cmd {
+func RescanSystemCmd() tea.Cmd {
 	return func() tea.Msg {
-		return RescanDeviceMsg{}
+		return RescanSystemMsg{}
 	}
 }

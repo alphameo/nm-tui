@@ -137,9 +137,9 @@ func (m *HelpModel) fullView() string {
 	helpTTL = styles.AccentStyle.Render(helpTTL)
 	help := m.helpFull()
 
-	deviceTTL := "Device"
-	deviceTTL = styles.AccentStyle.Render(deviceTTL)
-	device := m.deviceFull()
+	systemTTL := "System"
+	systemTTL = styles.AccentStyle.Render(systemTTL)
+	system := m.systemFull()
 
 	netDevicesTTL := "Network Devices"
 	netDevicesTTL = styles.AccentStyle.Render(netDevicesTTL)
@@ -195,7 +195,7 @@ func (m *HelpModel) fullView() string {
 		connectorTTL, m.help.FullHelpView(connector), "",
 		networkProfilesTTL, m.help.FullHelpView(networkProfiles), "",
 		profileEditorTTL, m.help.FullHelpView(profileEditor), "",
-		deviceTTL, m.help.FullHelpView(device), "",
+		systemTTL, m.help.FullHelpView(system), "",
 		confirmDialogsTTL, m.help.FullHelpView(confirmDialogs), "",
 	)
 
@@ -235,17 +235,17 @@ func (m *HelpModel) helpShort() []key.Binding {
 	}
 }
 
-func (m *HelpModel) deviceFull() [][]key.Binding {
+func (m *HelpModel) systemFull() [][]key.Binding {
 	return [][]key.Binding{{
-		m.fullKB(m.keyMap.device.prev, "Move to previous control"),
-		m.fullKB(m.keyMap.device.next, "Move to next control"),
-		m.fullKB(m.keyMap.device.rescan, "Rescan device state"),
+		m.fullKB(m.keyMap.system.prev, "Move to previous control"),
+		m.fullKB(m.keyMap.system.next, "Move to next control"),
+		m.fullKB(m.keyMap.system.rescan, "Rescan device state"),
 	}}
 }
 
-func (m *HelpModel) deviceShort() []key.Binding {
+func (m *HelpModel) systemShort() []key.Binding {
 	k := []key.Binding{
-		m.keyMap.device.rescan,
+		m.keyMap.system.rescan,
 	}
 	return m.shortKBs(k)
 }

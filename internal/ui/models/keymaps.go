@@ -20,7 +20,7 @@ type keyMaps struct {
 	main              mainKeyMap
 	tabs              tabview.KeyMap
 	toggle            toggle.KeyMap
-	device            deviceKeyMap
+	system            systemKeyMap
 	networkDevices    networkDevicesKeyMap
 	networks          networksKeyMap
 	networkProfiles   networkProfilesKeyMap
@@ -47,7 +47,7 @@ func initKeys(keys config.KeyConfig) keyMaps {
 		toggle: toggle.KeyMap{
 			Toggle: NewKey(*keys.Toggle, "toggle"),
 		},
-		device: deviceKeyMap{
+		system: systemKeyMap{
 			prev:   NewKey(*keys.FocusPrev, "prev field"),
 			next:   NewKey(*keys.FocusNext, "next field"),
 			rescan: NewKey(*keys.Rescan, "rescan"),

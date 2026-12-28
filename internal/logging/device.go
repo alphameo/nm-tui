@@ -8,18 +8,18 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/models"
 )
 
-// DeviceMiddleware implements [models.DeviceManager] by delegating to the wrapped
+// DeviceMiddleware implements [models.SystemManager] by delegating to the wrapped
 // implementation. Successes are logged at Debug level, failures at Error level
 // along with the exit code of the failed command when the error is an
 // [*exec.ExitError].
 type DeviceMiddleware struct {
 	middleware
 
-	device models.DeviceManager
+	device models.SystemManager
 }
 
 // NewDevice returns a *DeviceMiddleware wrapping the given manager.
-func NewDevice(logger *slog.Logger, device models.DeviceManager) *DeviceMiddleware {
+func NewDevice(logger *slog.Logger, device models.SystemManager) *DeviceMiddleware {
 	return &DeviceMiddleware{
 		logger: logger, prefix: "device",
 		device: device,

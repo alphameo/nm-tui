@@ -51,7 +51,7 @@ type MainModel struct {
 	confirm      *ConfirmModel
 
 	networks *NetworksModel
-	device   *DeviceModel
+	system   *SystemModel
 
 	connector      *ConnectorModel
 	deviceInfo     *DeviceInfoModel
@@ -67,7 +67,7 @@ type MainModel struct {
 
 func NewMainModel(
 	networksManager NetworksManager,
-	deviceManager DeviceManager,
+	sysManager SystemManager,
 	portalOpener CaptivePortalOpener,
 	cfg config.Config,
 ) (*MainModel, error) {
@@ -91,7 +91,7 @@ func NewMainModel(
 	hotspotCreator.Style = styles.OverlayStyle
 	profileEditor := NewProfileEditorModel(keys.profileEditor, networksManager)
 	profileEditor.Style = styles.OverlayStyle
-	deviceInfo := NewDeviceInfoModel(deviceManager)
+	deviceInfo := NewDeviceInfoModel(sysManager)
 	deviceInfo.Style = styles.OverlayStyle
 
 	available := NewAvailableNetworksModel(keys.availableNetworks, networksManager)
@@ -107,23 +107,23 @@ func NewMainModel(
 	networks := NewNetworksModel(available, profiles, keys.networks, networksManager, portalOpener)
 	networks.IndicatorStyle = styles.DefaultStyle
 
-	netDevices := NewNetworkDevicesModel(keys.networkDevices, deviceManager)
+	netDevices := NewNetworkDevicesModel(keys.networkDevices, sysManager)
 	netDevices.focusedStyle = styles.BorderedFocusedStyle
 	netDevices.bluredStyle = styles.BorderedStyle
 	netDevices.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
 
-	device := NewDeviceModel(netDevices, keys.device, deviceManager)
-	device.IndicatorStyle = styles.DefaultStyle
-	device.ControlsStyle = lipgloss.NewStyle().Margin(1, 0)
+	system := NewSystemModel(netDevices, keys.system, sysManager)
+	system.IndicatorStyle = styles.DefaultStyle
+	system.ControlsStyle = lipgloss.NewStyle().Margin(1, 0)
 
 	tabContentBorder := tabview.DefaultContentBorder(styles.Border)
 	tabContentStyle := styles.DefaultStyle.Border(tabContentBorder)
 	networks.Style = tabContentStyle
-	device.Style = tabContentStyle
+	system.Style = tabContentStyle
 
 	tabs := tabview.New([]tabview.Tab{
 		{Title: networks.Title(), Content: tabview.Bind(&networks)},
-		{Title: device.Title(), Content: tabview.Bind(&device)},
+		{Title: system.Title(), Content: tabview.Bind(&system)},
 	})
 	tabs.SetStyles(styles.TabViewStyles)
 	tabs.Keys = keys.tabs
@@ -143,7 +143,7 @@ func NewMainModel(
 		confirm:      confirm,
 
 		networks: networks,
-		device:   device,
+		system:   system,
 
 		connector:      connector,
 		deviceInfo:     deviceInfo,
@@ -173,8 +173,8 @@ func (m *MainModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.networks.indicatorState == NetsDone {
 			cmds = append(cmds, m.networks.rescanNetsCmd())
 		}
-		if m.device.indicatorState == DeviceDone {
-			cmds = append(cmds, RescanDeviceCmd())
+		if m.system.indicatorState == SystemDone {
+			cmds = append(cmds, RescanSystemCmd())
 		}
 		cmds = append(cmds, IntervalRescanCmd(mainCfg.rescanInterval))
 		return m, tea.Batch(cmds...)
@@ -432,8 +432,8 @@ func (m *MainModel) activeBindingsShort() []key.Binding {
 
 	switch m.tabs.ActiveTabIndex() {
 	case 1: // Device tab
-		keys = append(keys, m.help.deviceShort()...)
-		if m.device.netDevices.Focused() {
+		keys = append(keys, m.help.systemShort()...)
+		if m.system.netDevices.Focused() {
 			keys = append(keys, m.help.netDevicesShort()...)
 		}
 		return keys

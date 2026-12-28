@@ -6,7 +6,7 @@ import (
 	"github.com/alphameo/nm-tui/internal/domain"
 )
 
-type DeviceManager interface {
+type SystemManager interface {
 	ListNetworkDevices(ctx context.Context) ([]domain.NetworkDevice, error)
 	GetConnectivityStatus(ctx context.Context) (domain.ConnectivityStatus, error)
 	IsNetworkingEnabled(ctx context.Context) (bool, error)
