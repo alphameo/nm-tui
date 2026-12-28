@@ -2,9 +2,12 @@
 package tabview
 
 import (
+	"strconv"
+
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
 
 // TabOps is a set of operations bound to a concrete tab content. Erasing the
@@ -60,6 +63,7 @@ type Model struct {
 	tabOps    []TabOps
 
 	cachedTabBarView string
+	zonePrefix       string
 
 	styles Styles
 
@@ -74,6 +78,7 @@ type Tab struct {
 }
 
 func New(tabs []Tab) Model {
+	zone.NewGlobal()
 	tabTitles := make([]string, 0, len(tabs))
 	tabOps := make([]TabOps, 0, len(tabs))
 	for _, t := range tabs {
@@ -124,13 +129,19 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
-	if msg, ok := msg.(tea.KeyPressMsg); ok {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
 		switch {
 		case key.Matches(msg, m.Keys.Next):
 			return m, m.activateTab(m.activeTab + 1)
 		case key.Matches(msg, m.Keys.Prev):
 			return m, m.activateTab(m.activeTab - 1)
-			return m, m.tabOps[m.activeTab].init()
+		}
+	case tea.MouseReleaseMsg:
+		if msg.Button == tea.MouseLeft {
+			if idx, ok := m.tabAt(msg); ok {
+				return m, m.activateTab(idx)
+			}
 		}
 	}
 
@@ -168,17 +179,33 @@ func (m *Model) activateTab(idx int) tea.Cmd {
 	return m.tabOps[m.activeTab].init()
 }
 
+func (m Model) tabAt(msg tea.MouseMsg) (int, bool) {
+	for i := range m.tabTitles {
+		if zone.Get(m.tabZoneID(i)).InBounds(msg) {
+			return i, true
+		}
+	}
+	return -1, false
+}
+
+func (m Model) tabZoneID(index int) string {
+	return m.zonePrefix + strconv.Itoa(index)
+}
+
 func (m *Model) renderTabBar() {
 	if len(m.tabOps) == 0 {
 		m.cachedTabBarView = ""
 		return
 	}
 	width := m.tabOps[m.activeTab].width()
-	m.cachedTabBarView = RenderTabBar(
+	m.cachedTabBarView = renderTabBar(
 		m.tabTitles,
 		m.styles.ActiveTabStyle,
 		m.styles.InactiveTabStyle,
 		width,
 		m.activeTab,
+		func(index int, tabView string) string {
+			return zone.Mark(m.tabZoneID(index), tabView)
+		},
 	)
 }
