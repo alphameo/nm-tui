@@ -406,7 +406,7 @@ func (m *MainModel) Resize(width, height int) {
 	m.help.ResizeShort(width)
 	m.help.ResizeFull(int(float32(width)*0.8), int(float32(height)*0.8))
 
-	m.deviceInfo.Resize(int(float32(width)*0.8), int(float32(height)*0.3))
+	m.deviceInfo.Resize(int(float32(width)*0.8), int(float32(height)*0.6))
 
 	m.notification.style = m.notification.style.Width(width / 2)
 }
