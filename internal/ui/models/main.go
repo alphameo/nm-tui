@@ -398,7 +398,7 @@ func (m *MainModel) Resize(width, height int) {
 
 	border := m.Style.GetBorderStyle()
 	width -= border.GetLeftSize() + border.GetRightSize()
-	width -= border.GetBottomSize() + border.GetTopSize()
+	height -= border.GetBottomSize() + border.GetTopSize()
 
 	helpHeight := lipgloss.Height(m.shortHelpView())
 
