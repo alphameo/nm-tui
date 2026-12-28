@@ -127,16 +127,9 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 	if msg, ok := msg.(tea.KeyPressMsg); ok {
 		switch {
 		case key.Matches(msg, m.Keys.Next):
-			m.tabOps[m.activeTab].blur()
-			m.activeTab = min(m.activeTab+1, len(m.tabOps)-1)
-			m.tabOps[m.activeTab].focus()
-			m.renderTabBar()
-			return m, m.tabOps[m.activeTab].init()
+			return m, m.activateTab(m.activeTab + 1)
 		case key.Matches(msg, m.Keys.Prev):
-			m.tabOps[m.activeTab].blur()
-			m.activeTab = max(m.activeTab-1, 0)
-			m.tabOps[m.activeTab].focus()
-			m.renderTabBar()
+			return m, m.activateTab(m.activeTab - 1)
 			return m, m.tabOps[m.activeTab].init()
 		}
 	}
@@ -162,6 +155,18 @@ func (m Model) View() string {
 }
 
 func (m *Model) ActiveTabIndex() int { return m.activeTab }
+
+func (m *Model) activateTab(idx int) tea.Cmd {
+	if idx < 0 || idx >= len(m.tabOps) || idx == m.activeTab {
+		return nil
+	}
+
+	m.tabOps[m.activeTab].blur()
+	m.activeTab = idx
+	m.tabOps[m.activeTab].focus()
+	m.renderTabBar()
+	return m.tabOps[m.activeTab].init()
+}
 
 func (m *Model) renderTabBar() {
 	if len(m.tabOps) == 0 {
