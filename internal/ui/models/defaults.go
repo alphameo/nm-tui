@@ -86,6 +86,11 @@ func newDefaultViewport() viewport.Model {
 	return viewport
 }
 
+// sizedStyle sets the expected size and a hard upper bound on a style.
+func sizedStyle(style lipgloss.Style, width, height int) lipgloss.Style {
+	return style.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+}
+
 // innerSize subtracts a style's border and padding from the given dimensions.
 func innerSize(style lipgloss.Style, width, height int) (int, int) {
 	b := style.GetBorderStyle()
@@ -96,7 +101,7 @@ func innerSize(style lipgloss.Style, width, height int) (int, int) {
 
 // resizeViewport sets a viewport's outer style and inner content dimensions.
 func resizeViewport(v *viewport.Model, width, height int) {
-	v.Style = v.Style.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+	v.Style = sizedStyle(v.Style, width, height)
 	w, h := innerSize(v.Style, width, height)
 	v.SetWidth(w)
 	v.SetHeight(h)
