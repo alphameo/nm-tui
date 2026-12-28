@@ -45,7 +45,7 @@ Why `nm-tui`: built-in `nmtui` doesn't look great and there aren't many TUI alte
 ### Device and Device Info
 
 <div style="display: flex; gap: 10px;">
-    <img src="../assets/device.png" alt="Device Tab" width="400"/>
+    <img src="../assets/device.png" alt="System Tab" width="400"/>
     <img src="../assets/device-info.png" alt="Device Info Popup" width="400"/>
 </div>
 
