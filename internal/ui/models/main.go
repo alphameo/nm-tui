@@ -235,8 +235,11 @@ func (m *MainModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
 
-	m.tabs, cmd = m.tabs.Update(msg)
-	cmds = append(cmds, cmd)
+	_, isMouse := msg.(tea.MouseMsg)
+	if !isMouse || m.activePopup == popupNo {
+		m.tabs, cmd = m.tabs.Update(msg)
+		cmds = append(cmds, cmd)
+	}
 
 	cmd = m.updatePopup(msg)
 	cmds = append(cmds, cmd)
