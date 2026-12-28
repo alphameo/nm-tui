@@ -11,7 +11,38 @@ import (
 	"github.com/alphameo/nm-tui/internal/ui/models/focus"
 	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
+	zone "github.com/lrstanley/bubblezone/v2"
 )
+
+type deviceConfig struct {
+	netDevicesIdx   int
+	wwanIdx         int
+	wifiIdx         int
+	networkingIdx   int
+	netDevicesBtnID string
+	wwanBtnID       string
+	wifiBtnID       string
+	networkingBtnID string
+	netDevicesLblID string
+	wwanLblID       string
+	wifiLblID       string
+	networkingLblID string
+}
+
+var deviceCfg = deviceConfig{
+	netDevicesIdx:   0,
+	wwanIdx:         1,
+	wifiIdx:         2,
+	networkingIdx:   3,
+	netDevicesBtnID: "net-devices-button",
+	wwanBtnID:       "wwan-button",
+	wifiBtnID:       "wifi-button",
+	networkingBtnID: "networking-button",
+	netDevicesLblID: "net-devices-label",
+	wwanLblID:       "wwan-label",
+	wifiLblID:       "wifi-label",
+	networkingLblID: "networking-label",
+}
 
 type deviceState int
 
@@ -104,12 +135,11 @@ func NewDeviceModel(
 		Style:         lipgloss.NewStyle(),
 	}
 
-	focuses := []focus.Focusable{
-		networkDevices,
-		&model.wwan,
-		&model.wifi,
-		&model.networking,
-	}
+	focuses := make([]focus.Focusable, 4)
+	focuses[deviceCfg.netDevicesIdx] = networkDevices
+	focuses[deviceCfg.wwanIdx] = &model.wwan
+	focuses[deviceCfg.wifiIdx] = &model.wifi
+	focuses[deviceCfg.networkingIdx] = &model.networking
 	model.focuses = *focus.NewGroup(focuses)
 
 	return model
@@ -175,6 +205,44 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 		if key.Matches(msg, m.networking.Keys.Toggle) && m.networking.Focused() {
 			return m, m.toggleNetworking()
 		}
+	case tea.MouseReleaseMsg:
+		if msg.Button != tea.MouseLeft {
+			return m, nil
+		}
+		if zone.Get(deviceCfg.netDevicesBtnID).InBounds(msg) {
+			var cmds []tea.Cmd
+			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.netDevicesIdx))
+
+			var cmd tea.Cmd
+			m.netDevices, cmd = m.netDevices.Update(msg)
+			cmds = append(cmds, cmd)
+
+			return m, tea.Batch(cmds...)
+		}
+		var cmds []tea.Cmd
+		if zone.Get(deviceCfg.wwanLblID).InBounds(msg) {
+			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.wwanIdx))
+		}
+		if zone.Get(deviceCfg.wwanBtnID).InBounds(msg) {
+			cmds = append(cmds, m.toggleWWAN())
+			return m, tea.Batch(cmds...)
+		}
+
+		if zone.Get(deviceCfg.wifiLblID).InBounds(msg) {
+			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.wifiIdx))
+		}
+		if zone.Get(deviceCfg.wifiBtnID).InBounds(msg) {
+			cmds = append(cmds, m.toggleWIFI())
+			return m, tea.Batch(cmds...)
+		}
+
+		if zone.Get(deviceCfg.networkingLblID).InBounds(msg) {
+			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.networkingIdx))
+		}
+		if zone.Get(deviceCfg.networkingBtnID).InBounds(msg) {
+			cmds = append(cmds, m.toggleNetworking())
+			return m, tea.Batch(cmds...)
+		}
 	}
 
 	var cmd tea.Cmd
@@ -202,6 +270,7 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 
 func (m *DeviceModel) View() string {
 	netDevices := m.netDevices.View()
+	netDevices = zone.Mark(deviceCfg.netDevicesBtnID, netDevices)
 
 	controls := m.controlsView()
 	statusline := m.indicatorView()
@@ -231,13 +300,19 @@ func (m *DeviceModel) indicatorView() string {
 
 func (m *DeviceModel) controlsView() string {
 	wwan := m.wwan.View()
+	wwan = zone.Mark(deviceCfg.wwanBtnID, wwan)
 	wwan = lipgloss.JoinHorizontal(lipgloss.Center, "WWAN       ", wwan)
+	wwan = zone.Mark(deviceCfg.wwanLblID, wwan)
 
 	wifi := m.wifi.View()
+	wifi = zone.Mark(deviceCfg.wifiBtnID, wifi)
 	wifi = lipgloss.JoinHorizontal(lipgloss.Center, "Wi-Fi      ", wifi)
+	wifi = zone.Mark(deviceCfg.wifiLblID, wifi)
 
 	networking := m.networking.View()
+	networking = zone.Mark(deviceCfg.networkingBtnID, networking)
 	networking = lipgloss.JoinHorizontal(lipgloss.Center, "Networking ", networking)
+	networking = zone.Mark(deviceCfg.networkingLblID, networking)
 
 	connectivity := styles.BoldStyle.Render(m.connectivity)
 	connectivity = fmt.Sprintf("Connectivity %s", connectivity)
