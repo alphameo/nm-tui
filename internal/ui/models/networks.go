@@ -196,24 +196,16 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 			return m, nil
 		}
 		if zone.Get(networksCfg.availableNetsID).InBounds(msg) {
-			var cmds []tea.Cmd
-			cmds = append(cmds, m.focuses.SetFocusIdx(networksCfg.availableNetsIdx))
-
 			var cmd tea.Cmd
 			m.available, cmd = m.available.Update(msg)
-			cmds = append(cmds, cmd)
-
-			return m, tea.Batch(cmds...)
+			focusCmd := m.focuses.SetFocusIdx(networksCfg.availableNetsIdx)
+			return m, tea.Batch(cmd, focusCmd)
 		}
 		if zone.Get(networksCfg.netProfilesID).InBounds(msg) {
-			var cmds []tea.Cmd
-			cmds = append(cmds, m.focuses.SetFocusIdx(networksCfg.netProfilesIdx))
-
 			var cmd tea.Cmd
 			m.profiles, cmd = m.profiles.Update(msg)
-			cmds = append(cmds, cmd)
-
-			return m, tea.Batch(cmds...)
+			focusCmd := m.focuses.SetFocusIdx(networksCfg.netProfilesIdx)
+			return m, tea.Batch(cmd, focusCmd)
 		}
 	case RescanNetworksMsg:
 		return m, m.rescanNetsCmd()

@@ -315,10 +315,14 @@ func SetAvailableNetworksStateCmd(state networksState) tea.Cmd {
 }
 
 func (m *AvailableNetworksModel) activateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= availableNetworksCfg.ssidColIdx {
+		return nil
+	}
+	ssid := row[availableNetworksCfg.ssidColIdx]
 	return tea.Sequence(
 		SetNetworksStateCmd(NetsActivating),
 		func() tea.Msg {
-			ssid := m.table.SelectedRow()[availableNetworksCfg.ssidColIdx]
 			err := m.netMngr.TryActivateNetwork(context.Background(), ssid)
 			if err != nil {
 				return tea.Batch(

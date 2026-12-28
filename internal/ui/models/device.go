@@ -210,14 +210,11 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 			return m, nil
 		}
 		if zone.Get(deviceCfg.netDevicesBtnID).InBounds(msg) {
-			var cmds []tea.Cmd
-			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.netDevicesIdx))
-
+			// Forward before focusing so the table sees its pre-click focus state.
 			var cmd tea.Cmd
 			m.netDevices, cmd = m.netDevices.Update(msg)
-			cmds = append(cmds, cmd)
-
-			return m, tea.Batch(cmds...)
+			focusCmd := m.focuses.SetFocusIdx(deviceCfg.netDevicesIdx)
+			return m, tea.Batch(cmd, focusCmd)
 		}
 		var cmds []tea.Cmd
 		if zone.Get(deviceCfg.wwanLblID).InBounds(msg) {

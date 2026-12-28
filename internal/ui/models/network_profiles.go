@@ -10,6 +10,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/alphameo/nm-tui/internal/ui/styles"
 	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
+	"github.com/alphameo/nm-tui/internal/ui/widgets"
 )
 
 type networkProfilesKeyMap struct {
@@ -20,7 +21,7 @@ type networkProfilesKeyMap struct {
 }
 
 type NetworkProfilesModel struct {
-	table              table.Model
+	table              widgets.Table
 	focusedTableStyles table.Styles
 	bluredTableStyles  table.Styles
 
@@ -87,10 +88,13 @@ func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager Network
 		Width: len(networkProfilesCfg.uuidColTitle),
 	}
 
-	t := table.New(
-		table.WithColumns(cols),
-		table.WithFocused(true),
-	)
+	t := widgets.NewTable(widgets.WithColumns(cols))
+	t.SetOnActivate(func(row table.Row) tea.Cmd {
+		if len(row) <= networkProfilesCfg.uuidColIdx {
+			return nil
+		}
+		return OpenProfileEditorCmd(row[networkProfilesCfg.uuidColIdx])
+	})
 
 	model := &NetworkProfilesModel{
 		table:              t,
@@ -252,10 +256,14 @@ func (m *NetworkProfilesModel) setProfiles(list []NetworkProfileShort, err error
 }
 
 func (m *NetworkProfilesModel) activateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= networkProfilesCfg.uuidColIdx {
+		return nil
+	}
+	name := row[networkProfilesCfg.uuidColIdx]
 	return tea.Sequence(
 		SetNetworksStateCmd(NetsActivating),
 		func() tea.Msg {
-			name := m.table.SelectedRow()[networkProfilesCfg.uuidColIdx]
 			err := m.netMngr.ActivateProfile(context.Background(), name)
 			if err != nil {
 				return tea.Batch(
@@ -273,9 +281,13 @@ func (m *NetworkProfilesModel) activateConnToSelectedCmd() tea.Cmd {
 }
 
 func (m *NetworkProfilesModel) deactivateConnToSelectedCmd() tea.Cmd {
+	row := m.table.SelectedRow()
+	if len(row) <= networkProfilesCfg.uuidColIdx {
+		return nil
+	}
+	name := row[networkProfilesCfg.uuidColIdx]
 	return tea.Sequence(SetNetworksStateCmd(NetsDeactivating),
 		func() tea.Msg {
-			name := m.table.SelectedRow()[networkProfilesCfg.uuidColIdx]
 			err := m.netMngr.DeactivateProfile(context.Background(), name)
 			if err != nil {
 				return tea.Batch(
@@ -295,6 +307,9 @@ func (m *NetworkProfilesModel) deactivateConnToSelectedCmd() tea.Cmd {
 
 func (m *NetworkProfilesModel) deleteSelectedCmd() tea.Cmd {
 	row := m.table.SelectedRow()
+	if len(row) <= max(networkProfilesCfg.uuidColIdx, networkProfilesCfg.nameColIdx) {
+		return nil
+	}
 	uuid := row[networkProfilesCfg.uuidColIdx]
 	name := row[networkProfilesCfg.nameColIdx]
 	question := fmt.Sprintf("Confirm deletion of %q profile", name)
