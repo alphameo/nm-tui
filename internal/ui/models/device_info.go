@@ -55,14 +55,9 @@ func (m *DeviceInfoModel) setNewDeviceCmd(name string) tea.Cmd {
 }
 
 func (m *DeviceInfoModel) Resize(width, height int) {
-	m.Style = m.Style.Width(width).Height(height)
-
-	border := m.Style.GetBorderStyle()
-	width -= border.GetLeftSize() + border.GetRightSize()
-	height -= border.GetBottomSize() + border.GetTopSize()
-
-	m.viewport.SetWidth(width)
-	m.viewport.SetHeight(height)
+	m.Style = m.Style.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+	width, height = innerSize(m.Style, width, height)
+	resizeViewport(&m.viewport, width, height)
 }
 
 func (m *DeviceInfoModel) Init() tea.Cmd {
@@ -97,7 +92,6 @@ func (m *DeviceInfoModel) View() string {
 		0,
 		0,
 	)
-	zone.Mark(deviceInfoCfg.windowID, view)
 
-	return view
+	return zone.Mark(deviceInfoCfg.windowID, view)
 }

@@ -60,22 +60,14 @@ func NewHelpModel(keys keyMaps) *HelpModel {
 }
 
 func (m *HelpModel) ResizeFull(width, height int) {
-	m.FullStyle = m.FullStyle.Width(width).Height(height)
-
-	border := m.FullStyle.GetBorderStyle()
-	width -= border.GetLeftSize() + border.GetRightSize()
-	height -= border.GetBottomSize() + border.GetTopSize()
-
-	m.viewport.SetWidth(width)
-	m.viewport.SetHeight(height)
+	m.FullStyle = m.FullStyle.Width(width).Height(height).MaxWidth(width).MaxHeight(height)
+	width, height = innerSize(m.FullStyle, width, height)
+	resizeViewport(&m.viewport, width, height)
 }
 
 func (m *HelpModel) ResizeShort(width int) {
 	m.ShortStyle = m.ShortStyle.MaxWidth(width)
-
-	border := m.ShortStyle.GetBorderStyle()
-	width -= border.GetLeftSize() + border.GetRightSize()
-
+	width, _ = innerSize(m.ShortStyle, width, 0)
 	m.help.SetWidth(width)
 }
 
@@ -114,9 +106,8 @@ func (m *HelpModel) View() string {
 		0,
 		0,
 	)
-	view = zone.Mark(confirmCfg.windowID, view)
 
-	return view
+	return zone.Mark(helpCfg.windowID, view)
 }
 
 func (m *HelpModel) ShortViewFor(bindings []key.Binding) string {
