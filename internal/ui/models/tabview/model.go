@@ -74,22 +74,27 @@ type Tab struct {
 }
 
 func New(tabs []Tab) Model {
-	tabTitles := []string{}
-	tabOps := []TabOps{}
+	tabTitles := make([]string, 0, len(tabs))
+	tabOps := make([]TabOps, 0, len(tabs))
 	for _, t := range tabs {
 		t.Content.blur()
 		tabTitles = append(tabTitles, t.Title)
 		tabOps = append(tabOps, t.Content)
 	}
-	activeTab := 0
-	tabOps[activeTab].focus()
-	return Model{
-		tabTitles: tabTitles,
-		tabOps:    tabOps,
-		activeTab: activeTab,
-		Keys:      DefaultKeys(),
-		styles:    DefaultStyles(),
+	m := Model{
+		tabTitles:  tabTitles,
+		tabOps:     tabOps,
+		zonePrefix: zone.NewPrefix(),
+		Keys:       DefaultKeys(),
+		styles:     DefaultStyles(),
 	}
+	border := m.styles.ActiveTabStyle.GetBorderStyle()
+	m.tabBarHeight = border.GetBottomSize() + border.GetTopSize() + 1
+	if len(tabOps) > 0 {
+		m.tabOps[0].focus()
+	}
+	m.renderTabBar()
+	return m
 }
 
 func (m *Model) SetStyles(styles Styles) {
@@ -97,6 +102,7 @@ func (m *Model) SetStyles(styles Styles) {
 	tabBarHeight := border.GetBottomSize() + border.GetTopSize() + 1
 	m.styles = styles
 	m.tabBarHeight = tabBarHeight
+	m.renderTabBar()
 }
 
 func (m *Model) Resize(width, height int) {
@@ -143,6 +149,9 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (m Model) View() string {
+	if len(m.tabOps) == 0 || m.activeTab < 0 || m.activeTab >= len(m.tabOps) {
+		return m.cachedTabBarView
+	}
 	tabView := m.tabOps[m.activeTab].view()
 
 	return lipgloss.JoinVertical(
