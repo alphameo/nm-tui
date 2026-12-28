@@ -222,25 +222,24 @@ func (m *DeviceModel) Update(msg tea.Msg) (*DeviceModel, tea.Cmd) {
 		var cmds []tea.Cmd
 		if zone.Get(deviceCfg.wwanLblID).InBounds(msg) {
 			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.wwanIdx))
-		}
-		if zone.Get(deviceCfg.wwanBtnID).InBounds(msg) {
-			cmds = append(cmds, m.toggleWWAN())
+			if zone.Get(deviceCfg.wwanBtnID).InBounds(msg) {
+				cmds = append(cmds, m.toggleWWAN())
+			}
 			return m, tea.Batch(cmds...)
 		}
-
 		if zone.Get(deviceCfg.wifiLblID).InBounds(msg) {
 			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.wifiIdx))
-		}
-		if zone.Get(deviceCfg.wifiBtnID).InBounds(msg) {
-			cmds = append(cmds, m.toggleWIFI())
+			if zone.Get(deviceCfg.wifiBtnID).InBounds(msg) {
+				cmds = append(cmds, m.toggleWIFI())
+			}
 			return m, tea.Batch(cmds...)
 		}
 
 		if zone.Get(deviceCfg.networkingLblID).InBounds(msg) {
 			cmds = append(cmds, m.focuses.SetFocusIdx(deviceCfg.networkingIdx))
-		}
-		if zone.Get(deviceCfg.networkingBtnID).InBounds(msg) {
-			cmds = append(cmds, m.toggleNetworking())
+			if zone.Get(deviceCfg.networkingBtnID).InBounds(msg) {
+				cmds = append(cmds, m.toggleNetworking())
+			}
 			return m, tea.Batch(cmds...)
 		}
 	}
