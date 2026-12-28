@@ -174,6 +174,10 @@ func (m *Model) activateTab(idx int) tea.Cmd {
 }
 
 func (m *Model) renderTabBar() {
+	if len(m.tabOps) == 0 {
+		m.cachedTabBarView = ""
+		return
+	}
 	width := m.tabOps[m.activeTab].width()
 	m.cachedTabBarView = RenderTabBar(
 		m.tabTitles,
