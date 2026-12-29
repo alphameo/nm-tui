@@ -38,72 +38,78 @@ const (
 )
 
 type IconConfig struct {
-	NerdPreset       *bool   `kdl:"nerd_preset"`
-	BorderStyle      *string `kdl:"border_style"`
-	SpinnerStyle     *string `kdl:"spinner_style"`
-	InputCursorShape *string `kdl:"input_cursor_shape"`
-	ToggleOff        *string `kdl:"toggle_off"`
-	ToggleOn         *string `kdl:"toggle_on"`
-	PwHiddenChar     *string `kdl:"password_hidden_character"`
-	Error            *string `kdl:"error"`
-	Check            *string `kdl:"check"`
-	Connection       *string `kdl:"connection"`
-	Signal           *string `kdl:"signal"`
-	Saved            *string `kdl:"saved"`
-	Available        *string `kdl:"available"`
-	AccessPoint      *string `kdl:"access_point"`
-	Infra            *string `kdl:"infra"`
-	Mesh             *string `kdl:"mesh"`
-	AdHoc            *string `kdl:"ad_hoc"`
-	Ellipsis         *string `kdl:"ellipsis"`
-	Separator        *string `kdl:"separator"`
+	NerdPreset        *bool   `kdl:"nerd_preset"`
+	BorderStyle       *string `kdl:"border_style"`
+	SpinnerStyle      *string `kdl:"spinner_style"`
+	InputCursorShape  *string `kdl:"input_cursor_shape"`
+	ToggleOff         *string `kdl:"toggle_off"`
+	ToggleOn          *string `kdl:"toggle_on"`
+	PasswordVisible   *string `kdl:"password_visible"`
+	PasswordInvisible *string `kdl:"password_invisible"`
+	PwHiddenChar      *string `kdl:"password_hidden_character"`
+	Error             *string `kdl:"error"`
+	Check             *string `kdl:"check"`
+	Connection        *string `kdl:"connection"`
+	Signal            *string `kdl:"signal"`
+	Saved             *string `kdl:"saved"`
+	Available         *string `kdl:"available"`
+	AccessPoint       *string `kdl:"access_point"`
+	Infra             *string `kdl:"infra"`
+	Mesh              *string `kdl:"mesh"`
+	AdHoc             *string `kdl:"ad_hoc"`
+	Ellipsis          *string `kdl:"ellipsis"`
+	Separator         *string `kdl:"separator"`
 }
 
 func DefaultNerdIconConfig() *IconConfig {
 	return &IconConfig{
-		NerdPreset:       new(true),
-		BorderStyle:      new(BorderRounded),
-		SpinnerStyle:     new(SpinnerMeter),
-		InputCursorShape: new(CursorBar),
-		ToggleOff:        new(" "),
-		ToggleOn:         new(" "),
-		PwHiddenChar:     new("•"),
-		Error:            new("✗"),
-		Check:            new(" "),
-		Connection:       new("󱘖 "),
-		Signal:           new(" "),
-		Saved:            new(" "),
-		Available:        new("⭗ "),
-		AccessPoint:      new("󰀃 "),
-		Infra:            new("🖳 "),
-		Mesh:             new(" "),
-		AdHoc:            new(""),
-		Separator:        new("•"),
-		Ellipsis:         new("…"),
+		NerdPreset:        new(true),
+		BorderStyle:       new(BorderRounded),
+		SpinnerStyle:      new(SpinnerMeter),
+		InputCursorShape:  new(CursorBar),
+		ToggleOff:         new(" "),
+		ToggleOn:          new(" "),
+		PasswordVisible:   new("󰈈 "),
+		PasswordInvisible: new("󰈉 "),
+		PwHiddenChar:      new("•"),
+		Error:             new("✗"),
+		Check:             new(" "),
+		Connection:        new("󱘖 "),
+		Signal:            new(" "),
+		Saved:             new(" "),
+		Available:         new("⭗ "),
+		AccessPoint:       new("󰀃 "),
+		Infra:             new("🖳 "),
+		Mesh:              new(" "),
+		AdHoc:             new(""),
+		Separator:         new("•"),
+		Ellipsis:          new("…"),
 	}
 }
 
 func DefaultNonNerdIconConfig() *IconConfig {
 	return &IconConfig{
-		NerdPreset:       new(false),
-		BorderStyle:      new(BorderASCII),
-		SpinnerStyle:     new(SpinnerLine),
-		InputCursorShape: new(CursorBar),
-		ToggleOff:        new("[ ]"),
-		ToggleOn:         new("[x]"),
-		PwHiddenChar:     new("*"),
-		Error:            new("!"),
-		Check:            new("v"),
-		Connection:       new("con"),
-		Signal:           new("sig"),
-		Saved:            new("sav"),
-		Available:        new("o"),
-		AccessPoint:      new("ap"),
-		Infra:            new("infr"),
-		Mesh:             new("#"),
-		AdHoc:            new("ah"),
-		Separator:        new("|"),
-		Ellipsis:         new("_"),
+		NerdPreset:        new(false),
+		BorderStyle:       new(BorderASCII),
+		SpinnerStyle:      new(SpinnerLine),
+		InputCursorShape:  new(CursorBar),
+		ToggleOff:         new("[ ]"),
+		ToggleOn:          new("[x]"),
+		PasswordVisible:   new("<o>"),
+		PasswordInvisible: new("</>"),
+		PwHiddenChar:      new("*"),
+		Error:             new("!"),
+		Check:             new("v"),
+		Connection:        new("con"),
+		Signal:            new("sig"),
+		Saved:             new("sav"),
+		Available:         new("o"),
+		AccessPoint:       new("ap"),
+		Infra:             new("infr"),
+		Mesh:              new("#"),
+		AdHoc:             new("ah"),
+		Separator:         new("|"),
+		Ellipsis:          new("_"),
 	}
 }
 
@@ -125,6 +131,8 @@ func (c *IconConfig) Merge(src *IconConfig) []error {
 	collect(mergeSymbol(c.PwHiddenChar, src.PwHiddenChar, "password_symbol"))
 	collect(mergeIcon(c.ToggleOff, src.ToggleOff, "toggle_off"))
 	collect(mergeIcon(c.ToggleOn, src.ToggleOn, "toggle_on"))
+	collect(mergeIcon(c.PasswordVisible, src.PasswordVisible, "password_visible"))
+	collect(mergeIcon(c.PasswordInvisible, src.PasswordInvisible, "password_invisible"))
 	collect(mergeIcon(c.Error, src.Error, "error"))
 	collect(mergeIcon(c.Check, src.Check, "check"))
 	collect(mergeIcon(c.Connection, src.Connection, "connection"))
