@@ -290,7 +290,7 @@ func (m *ProfileEditorModel) View() string {
 		0,
 		0,
 	)
-	view = zone.Mark(profileCreatorCfg.windowID, view)
+	view = zone.Mark(profileEditorCfg.windowID, view)
 
 	return view
 }
