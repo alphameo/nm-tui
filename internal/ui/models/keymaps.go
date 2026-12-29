@@ -21,6 +21,7 @@ type keyMaps struct {
 	main              mainKeyMap
 	tabs              tabview.KeyMap
 	toggle            toggle.KeyMap
+	password          passwordKeyMap
 	system            systemKeyMap
 	networkDevices    networkDevicesKeyMap
 	networks          networksKeyMap
@@ -47,6 +48,9 @@ func initKeys(keys config.KeyConfig) keyMaps {
 		},
 		toggle: toggle.KeyMap{
 			Toggle: NewKey(*keys.Toggle, "toggle"),
+		},
+		password: passwordKeyMap{
+			toggleVisibility: NewKey(*keys.Dialog.TogglePWVisibility, "pw visibility"),
 		},
 		system: systemKeyMap{
 			prev:   NewKey(*keys.FocusPrev, "prev field"),
@@ -91,10 +95,9 @@ func initKeys(keys config.KeyConfig) keyMaps {
 			togglePWVisibility: NewKey(*keys.Dialog.TogglePWVisibility, "pw visibility"),
 		},
 		profileCreator: profileCreatorKeyMap{
-			prev:               NewKey(*keys.FocusPrev, "prev field"),
-			next:               NewKey(*keys.FocusNext, "next field"),
-			create:             NewKey(*keys.Dialog.Accept, "create"),
-			togglePWVisibility: NewKey(*keys.Dialog.TogglePWVisibility, "pw visibility"),
+			prev:   NewKey(*keys.FocusPrev, "prev field"),
+			next:   NewKey(*keys.FocusNext, "next field"),
+			create: NewKey(*keys.Dialog.Accept, "create"),
 		},
 		hotspotCreator: hotspotCreatorKeyMap{
 			prev:               NewKey(*keys.FocusPrev, "prev field"),

@@ -189,7 +189,7 @@ func initIcons(icons config.IconConfig) error {
 	InputCursor = cursor
 
 	SymbolsToggle = toggle.Symbols{Activated: *icons.ToggleOn, Deactivated: *icons.ToggleOff}
-	SymbolPasswordVisibile =  *icons.PasswordVisible
+	SymbolPasswordVisibile = *icons.PasswordVisible
 	SymbolPasswordInvisibile = *icons.PasswordInvisible
 	SymbolPwHiddenChar = []rune(*icons.PwHiddenChar)[0]
 	SymbolError = *icons.Error

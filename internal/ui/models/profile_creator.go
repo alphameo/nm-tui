@@ -46,16 +46,15 @@ var profileCreatorCfg = profileCreatorConfig{
 }
 
 type profileCreatorKeyMap struct {
-	togglePWVisibility key.Binding
-	prev               key.Binding
-	next               key.Binding
-	create             key.Binding
+	prev   key.Binding
+	next   key.Binding
+	create key.Binding
 }
 
 type ProfileCreatorModel struct {
 	ssid     textinput.Model
 	name     textinput.Model
-	password textinput.Model
+	password PasswordModel
 	hidden   toggle.Model
 
 	focuses focus.Group
@@ -66,11 +65,11 @@ type ProfileCreatorModel struct {
 	Style   lipgloss.Style
 }
 
-func NewProfileCreatorModel(keys profileCreatorKeyMap, networksManager NetworksManager) *ProfileCreatorModel {
+func NewProfileCreatorModel(pw PasswordModel, keys profileCreatorKeyMap, networksManager NetworksManager) *ProfileCreatorModel {
 	model := &ProfileCreatorModel{
 		ssid:     newDefaultSSIDInput(),
 		name:     newDefaultNameInput(),
-		password: newDefaultPasswordInput(),
+		password: pw,
 		hidden:   newDefaultToggle(),
 
 		keys: keys,
@@ -135,9 +134,6 @@ func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd
 	m.password, cmd = m.password.Update(msg)
 	cmds = append(cmds, cmd)
 
-	m.hidden, cmd = m.hidden.Update(msg)
-	cmds = append(cmds, cmd)
-
 	return m, tea.Batch(cmds...)
 }
 
@@ -148,13 +144,6 @@ func (m *ProfileCreatorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, b
 		return m.focuses.FocusCycleNextCmd(), true
 	case key.Matches(msg, m.keys.prev):
 		return m.focuses.FocusCyclePrevCmd(), true
-	case key.Matches(msg, m.keys.togglePWVisibility):
-		if m.password.EchoMode == textinput.EchoPassword {
-			m.password.EchoMode = textinput.EchoNormal
-		} else {
-			m.password.EchoMode = textinput.EchoPassword
-		}
-		return nil, true
 	case key.Matches(msg, m.keys.create):
 		if m.password.Err != nil || m.ssid.Err != nil {
 			return nil, true
@@ -183,7 +172,9 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 		return m.focuses.SetFocusIdx(profileCreatorCfg.nameIdx), true
 	}
 	if zone.Get(profileCreatorCfg.pwID).InBounds(msg) {
-		return m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx), true
+		var cmd tea.Cmd
+		m.password, cmd = m.password.Update(msg)
+		return tea.Batch(cmd, m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx)), true
 	}
 
 	if zone.Get(profileCreatorCfg.hiddenLblID).InBounds(msg) {

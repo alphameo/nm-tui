@@ -384,7 +384,7 @@ func (m *HelpModel) profileCreatorFull() [][]key.Binding {
 	return [][]key.Binding{{
 		m.fullKB(m.keyMap.profileCreator.prev, "Move to previous field"),
 		m.fullKB(m.keyMap.profileCreator.next, "Move to next field"),
-		m.fullKB(m.keyMap.profileCreator.togglePWVisibility, "Toggle password visibility"),
+		m.fullKB(m.keyMap.password.toggleVisibility, "Toggle password visibility"),
 		m.fullKB(m.keyMap.profileCreator.create, "Create network profile with entered settings"),
 		m.fullKB(m.keyMap.main.closePopup, "Close Profile Creator"),
 	}}
@@ -392,7 +392,7 @@ func (m *HelpModel) profileCreatorFull() [][]key.Binding {
 
 func (m *HelpModel) profileCreatorShort() []key.Binding {
 	k := []key.Binding{
-		m.keyMap.profileCreator.togglePWVisibility,
+		m.keyMap.password.toggleVisibility,
 		m.keyMap.profileCreator.create,
 		m.keyMap.main.closePopup,
 	}

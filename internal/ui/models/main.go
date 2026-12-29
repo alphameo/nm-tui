@@ -90,7 +90,8 @@ func NewMainModel(
 
 	connector := NewConnectorModel(keys.connector, networksManager)
 	connector.Style = styles.OverlayStyle
-	profileCreator := NewProfileCreatorModel(keys.profileCreator, networksManager)
+	pw := newDefaultPassword(keys.password)
+	profileCreator := NewProfileCreatorModel(pw, keys.profileCreator, networksManager)
 	profileCreator.Style = styles.OverlayStyle
 	hotspotCreator := NewHotspotCreatorModel(keys.hotspotCreator, networksManager)
 	hotspotCreator.Style = styles.OverlayStyle

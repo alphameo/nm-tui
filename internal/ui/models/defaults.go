@@ -45,19 +45,24 @@ func newDefaultPasswordInput() textinput.Model {
 	return pw
 }
 
+func newDefaultPassword(keys passwordKeyMap) PasswordModel {
+	pw := NewPasswordModel(keys)
+	pw.EchoCharacter = styles.SymbolPwHiddenChar
+	pw.Validate = passwordValidator
+	pw.Err = passwordValidator(pw.Value())
+	pw.SetVisibilitySymbols(
+		styles.SymbolPasswordVisibile,
+		styles.SymbolPasswordInvisibile,
+	)
+	return *pw
+}
+
 func newDefaultToggle() toggle.Model {
 	t := toggle.New()
 	t.Styles = styles.ToggleStyles
 	t.Styles.Focused = t.Styles.Focused.Margin(0, 1)
 	t.Styles.Blured = t.Styles.Blured.Margin(0, 1)
 	t.Symbols = styles.SymbolsToggle
-	return t
-}
-
-func newDefaultPasswordVisibility() toggle.Model {
-	t := toggle.New()
-	t.Styles = styles.ToggleStyles
-	t.Symbols = styles.SymbolsPasswordVisibility
 	return t
 }
 
