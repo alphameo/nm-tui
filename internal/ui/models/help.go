@@ -40,7 +40,7 @@ type HelpModel struct {
 	ShortStyle lipgloss.Style
 }
 
-func NewHelpModel(keys keyMaps) *HelpModel {
+func NewHelpModel() *HelpModel {
 	v := newDefaultViewport()
 	v.MouseWheelEnabled = true
 	h := help.New()
@@ -50,9 +50,9 @@ func NewHelpModel(keys keyMaps) *HelpModel {
 
 	help := HelpModel{
 		viewport:   v,
-		keyMap:     keys,
+		keyMap:     keyMap,
 		help:       h,
-		keys:       keys.help,
+		keys:       keyMap.help,
 		FullStyle:  lipgloss.NewStyle(),
 		ShortStyle: lipgloss.NewStyle().MaxHeight(1),
 	}
@@ -296,7 +296,7 @@ func (m *HelpModel) connectorFull() [][]key.Binding {
 	return [][]key.Binding{{
 		m.fullKB(m.keyMap.connector.prev, "Move to previous field"),
 		m.fullKB(m.keyMap.connector.next, "Move to next field"),
-		m.fullKB(m.keyMap.connector.togglePWVisibility, "Toggle password visibility"),
+		m.fullKB(m.keyMap.password.toggleVisibility, "Toggle password visibility"),
 		m.fullKB(m.keyMap.connector.connect, "Connect with entered settings"),
 		m.fullKB(m.keyMap.main.closePopup, "Close Connector"),
 	}}
@@ -304,7 +304,7 @@ func (m *HelpModel) connectorFull() [][]key.Binding {
 
 func (m *HelpModel) connectorShort() []key.Binding {
 	k := []key.Binding{
-		m.keyMap.connector.togglePWVisibility,
+		m.keyMap.password.toggleVisibility,
 		m.keyMap.connector.connect,
 		m.keyMap.main.closePopup,
 	}
@@ -315,7 +315,7 @@ func (m *HelpModel) hotspotCreatorFull() [][]key.Binding {
 	return [][]key.Binding{{
 		m.fullKB(m.keyMap.hotspotCreator.prev, "Move to previous field"),
 		m.fullKB(m.keyMap.hotspotCreator.next, "Move to next field"),
-		m.fullKB(m.keyMap.hotspotCreator.togglePWVisibility, "Toggle password visibility"),
+		m.fullKB(m.keyMap.password.toggleVisibility, "Toggle password visibility"),
 		m.fullKB(m.keyMap.hotspotCreator.create, "Create hotspot profile with entered settings"),
 		m.fullKB(m.keyMap.main.closePopup, "Close Hotspot Creator"),
 	}}
@@ -323,7 +323,7 @@ func (m *HelpModel) hotspotCreatorFull() [][]key.Binding {
 
 func (m *HelpModel) hotspotCreatorShort() []key.Binding {
 	k := []key.Binding{
-		m.keyMap.hotspotCreator.togglePWVisibility,
+		m.keyMap.password.toggleVisibility,
 		m.keyMap.hotspotCreator.create,
 		m.keyMap.main.closePopup,
 	}
@@ -403,7 +403,7 @@ func (m *HelpModel) profileEditorFull() [][]key.Binding {
 	return [][]key.Binding{{
 		m.fullKB(m.keyMap.profileEditor.prev, "Move to previous field"),
 		m.fullKB(m.keyMap.profileEditor.next, "Move to next field"),
-		m.fullKB(m.keyMap.profileEditor.togglePWVisibility, "Toggle password visibility"),
+		m.fullKB(m.keyMap.password.toggleVisibility, "Toggle password visibility"),
 		m.fullKB(m.keyMap.profileEditor.save, "Save network profile settings"),
 		m.fullKB(m.keyMap.main.closePopup, "Close Profile Editor"),
 	}}
@@ -411,7 +411,7 @@ func (m *HelpModel) profileEditorFull() [][]key.Binding {
 
 func (m *HelpModel) profileEditorShort() []key.Binding {
 	k := []key.Binding{
-		m.keyMap.profileEditor.togglePWVisibility,
+		m.keyMap.password.toggleVisibility,
 		m.keyMap.profileEditor.save,
 		m.keyMap.main.closePopup,
 	}

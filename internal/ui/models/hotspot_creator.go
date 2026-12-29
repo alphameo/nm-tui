@@ -39,16 +39,15 @@ var hotspotCreatorCfg = hotspotCreatorConfig{
 }
 
 type hotspotCreatorKeyMap struct {
-	togglePWVisibility key.Binding
-	prev               key.Binding
-	next               key.Binding
-	create             key.Binding
+	prev   key.Binding
+	next   key.Binding
+	create key.Binding
 }
 
 type HotspotCreatorModel struct {
 	ssid     textinput.Model
 	name     textinput.Model
-	password textinput.Model
+	password PasswordModel
 
 	focuses focus.Group
 
@@ -58,12 +57,12 @@ type HotspotCreatorModel struct {
 	Style   lipgloss.Style
 }
 
-func NewHotspotCreatorModel(keys hotspotCreatorKeyMap, networksManager NetworksManager) *HotspotCreatorModel {
+func NewHotspotCreatorModel(networksManager NetworksManager) *HotspotCreatorModel {
 	model := &HotspotCreatorModel{
 		ssid:     newDefaultSSIDInput(),
 		name:     newDefaultNameInput(),
-		password: newDefaultPasswordInput(),
-		keys:     keys,
+		password: newDefaultPassword(),
+		keys:     keyMap.hotspotCreator,
 		netMngr:  networksManager,
 		Style:    lipgloss.NewStyle(),
 	}
@@ -122,20 +121,12 @@ func (m *HotspotCreatorModel) Update(msg tea.Msg) (*HotspotCreatorModel, tea.Cmd
 	return m, tea.Batch(cmds...)
 }
 
-//nolint:dupl // Separate models: low coupling
 func (m *HotspotCreatorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	switch {
 	case key.Matches(msg, m.keys.next):
 		return m.focuses.FocusCycleNextCmd(), true
 	case key.Matches(msg, m.keys.prev):
 		return m.focuses.FocusCyclePrevCmd(), true
-	case key.Matches(msg, m.keys.togglePWVisibility):
-		if m.password.EchoMode == textinput.EchoPassword {
-			m.password.EchoMode = textinput.EchoNormal
-		} else {
-			m.password.EchoMode = textinput.EchoPassword
-		}
-		return nil, true
 	case key.Matches(msg, m.keys.create):
 		if m.password.Err != nil || m.ssid.Err != nil {
 			return nil, true
@@ -164,7 +155,9 @@ func (m *HotspotCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 		return m.focuses.SetFocusIdx(hotspotCreatorCfg.nameIdx), true
 	}
 	if zone.Get(hotspotCreatorCfg.pwID).InBounds(msg) {
-		return m.focuses.SetFocusIdx(hotspotCreatorCfg.pwIdx), true
+		var cmd tea.Cmd
+		m.password, cmd = m.password.Update(msg)
+		return tea.Batch(cmd, m.focuses.SetFocusIdx(hotspotCreatorCfg.pwIdx)), true
 	}
 
 	return nil, false

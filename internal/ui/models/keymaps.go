@@ -17,6 +17,10 @@ func NewKeyMap(keys []string, keyHelp, desc string) key.Binding {
 	)
 }
 
+// keyMap holds all configured key bindings. It is initialized once in
+// NewMainModel before any model is constructed and treated as read-only.
+var keyMap keyMaps
+
 type keyMaps struct {
 	main              mainKeyMap
 	tabs              tabview.KeyMap
@@ -83,16 +87,14 @@ func initKeys(keys config.KeyConfig) keyMaps {
 			deactivate: NewKey(*keys.AvailableNetworks.Deactivate, "deactivate"),
 		},
 		profileEditor: profileEditorKeyMap{
-			prev:               NewKey(*keys.FocusPrev, "prev field"),
-			next:               NewKey(*keys.FocusNext, "next field"),
-			save:               NewKey(*keys.Dialog.Accept, "save"),
-			togglePWVisibility: NewKey(*keys.Dialog.TogglePWVisibility, "pw visibility"),
+			prev: NewKey(*keys.FocusPrev, "prev field"),
+			next: NewKey(*keys.FocusNext, "next field"),
+			save: NewKey(*keys.Dialog.Accept, "save"),
 		},
 		connector: connectorKeyMap{
-			prev:               NewKey(*keys.FocusPrev, "prev field"),
-			next:               NewKey(*keys.FocusNext, "next field"),
-			connect:            NewKey(*keys.Dialog.Accept, "connect"),
-			togglePWVisibility: NewKey(*keys.Dialog.TogglePWVisibility, "pw visibility"),
+			prev:    NewKey(*keys.FocusPrev, "prev field"),
+			next:    NewKey(*keys.FocusNext, "next field"),
+			connect: NewKey(*keys.Dialog.Accept, "connect"),
 		},
 		profileCreator: profileCreatorKeyMap{
 			prev:   NewKey(*keys.FocusPrev, "prev field"),
@@ -100,10 +102,9 @@ func initKeys(keys config.KeyConfig) keyMaps {
 			create: NewKey(*keys.Dialog.Accept, "create"),
 		},
 		hotspotCreator: hotspotCreatorKeyMap{
-			prev:               NewKey(*keys.FocusPrev, "prev field"),
-			next:               NewKey(*keys.FocusNext, "next field"),
-			create:             NewKey(*keys.Dialog.Accept, "create"),
-			togglePWVisibility: NewKey(*keys.Dialog.TogglePWVisibility, "pw visibility"),
+			prev:   NewKey(*keys.FocusPrev, "prev field"),
+			next:   NewKey(*keys.FocusNext, "next field"),
+			create: NewKey(*keys.Dialog.Accept, "create"),
 		},
 		confirm: confirmKeyMap{
 			accept:  NewKey(*keys.Dialog.Accept, "accept"),

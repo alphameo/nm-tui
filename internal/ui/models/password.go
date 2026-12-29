@@ -91,7 +91,7 @@ func (m *PasswordModel) visibilitySymbol() string {
 func (m PasswordModel) Update(msg tea.Msg) (PasswordModel, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		if key.Matches(msg, m.KeyMap.toggleVisibility) {
+		if m.Focused() && key.Matches(msg, m.KeyMap.toggleVisibility) {
 			m.ToggleVisibility()
 			return m, nil
 		}

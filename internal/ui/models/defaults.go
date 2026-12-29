@@ -35,18 +35,8 @@ func newDefaultNameInput() textinput.Model {
 	return ssid
 }
 
-func newDefaultPasswordInput() textinput.Model {
-	pw := newDefaultInput()
-	pw.EchoMode = textinput.EchoPassword
-	pw.EchoCharacter = styles.SymbolPwHiddenChar
-	pw.Placeholder = "Password"
-	pw.Validate = passwordValidator
-	pw.Err = passwordValidator(pw.Value())
-	return pw
-}
-
-func newDefaultPassword(keys passwordKeyMap) PasswordModel {
-	pw := NewPasswordModel(keys)
+func newDefaultPassword() PasswordModel {
+	pw := NewPasswordModel(keyMap.password)
 	pw.EchoCharacter = styles.SymbolPwHiddenChar
 	pw.Validate = passwordValidator
 	pw.Err = passwordValidator(pw.Value())
@@ -59,6 +49,7 @@ func newDefaultPassword(keys passwordKeyMap) PasswordModel {
 
 func newDefaultToggle() toggle.Model {
 	t := toggle.New()
+	t.Keys = keyMap.toggle
 	t.Styles = styles.ToggleStyles
 	t.Styles.Focused = t.Styles.Focused.Margin(0, 1)
 	t.Styles.Blured = t.Styles.Blured.Margin(0, 1)

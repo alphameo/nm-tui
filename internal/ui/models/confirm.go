@@ -32,10 +32,10 @@ type ConfirmModel struct {
 	keys   confirmKeyMap
 }
 
-func NewConfirmModel(style lipgloss.Style, keys confirmKeyMap) *ConfirmModel {
+func NewConfirmModel(style lipgloss.Style) *ConfirmModel {
 	help := help.New()
 	help.Styles = styles.HelpStyles
-	return &ConfirmModel{styles: style, keys: keys, help: help}
+	return &ConfirmModel{styles: style, keys: keyMap.confirm, help: help}
 }
 
 func (m *ConfirmModel) Init() tea.Cmd {

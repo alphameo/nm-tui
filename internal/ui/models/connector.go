@@ -35,17 +35,16 @@ var connectorCfg = connectorConfig{
 }
 
 type connectorKeyMap struct {
-	togglePWVisibility key.Binding
-	prev               key.Binding
-	next               key.Binding
-	connect            key.Binding
+	prev    key.Binding
+	next    key.Binding
+	connect key.Binding
 }
 
 type ConnectorModel struct {
 	ssid string
 
 	name     textinput.Model
-	password textinput.Model
+	password PasswordModel
 
 	focuses focus.Group
 
@@ -55,12 +54,12 @@ type ConnectorModel struct {
 	Style   lipgloss.Style
 }
 
-func NewConnectorModel(keys connectorKeyMap, networksManager NetworksManager) *ConnectorModel {
+func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
 	model := &ConnectorModel{
 		ssid:     "",
 		name:     newDefaultNameInput(),
-		password: newDefaultPasswordInput(),
-		keys:     keys,
+		password: newDefaultPassword(),
+		keys:     keyMap.connector,
 		netMngr:  networksManager,
 		Style:    lipgloss.NewStyle(),
 	}
@@ -101,13 +100,6 @@ func (m *ConnectorModel) Update(msg tea.Msg) (*ConnectorModel, tea.Cmd) {
 			return m, m.focuses.FocusCycleNextCmd()
 		case key.Matches(msg, m.keys.prev):
 			return m, m.focuses.FocusCyclePrevCmd()
-		case key.Matches(msg, m.keys.togglePWVisibility):
-			if m.password.EchoMode == textinput.EchoPassword {
-				m.password.EchoMode = textinput.EchoNormal
-			} else {
-				m.password.EchoMode = textinput.EchoPassword
-			}
-			return m, nil
 		case key.Matches(msg, m.keys.connect):
 			if m.password.Err != nil {
 				return m, nil
@@ -128,7 +120,9 @@ func (m *ConnectorModel) Update(msg tea.Msg) (*ConnectorModel, tea.Cmd) {
 			return m, m.focuses.SetFocusIdx(connectorCfg.nameIdx)
 		}
 		if zone.Get(connectorCfg.pwID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(connectorCfg.pwIdx)
+			var cmd tea.Cmd
+			m.password, cmd = m.password.Update(msg)
+			return m, tea.Batch(cmd, m.focuses.SetFocusIdx(connectorCfg.pwIdx))
 		}
 	}
 

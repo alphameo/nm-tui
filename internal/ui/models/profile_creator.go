@@ -65,14 +65,14 @@ type ProfileCreatorModel struct {
 	Style   lipgloss.Style
 }
 
-func NewProfileCreatorModel(pw PasswordModel, keys profileCreatorKeyMap, networksManager NetworksManager) *ProfileCreatorModel {
+func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorModel {
 	model := &ProfileCreatorModel{
 		ssid:     newDefaultSSIDInput(),
 		name:     newDefaultNameInput(),
-		password: pw,
+		password: newDefaultPassword(),
 		hidden:   newDefaultToggle(),
 
-		keys: keys,
+		keys: keyMap.profileCreator,
 
 		netMngr: networksManager,
 		Style:   lipgloss.NewStyle(),
@@ -134,10 +134,12 @@ func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd
 	m.password, cmd = m.password.Update(msg)
 	cmds = append(cmds, cmd)
 
+	m.hidden, cmd = m.hidden.Update(msg)
+	cmds = append(cmds, cmd)
+
 	return m, tea.Batch(cmds...)
 }
 
-//nolint:dupl // Separate models: low coupling
 func (m *ProfileCreatorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	switch {
 	case key.Matches(msg, m.keys.next):

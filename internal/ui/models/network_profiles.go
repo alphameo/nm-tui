@@ -65,7 +65,7 @@ var networkProfilesCfg = networkProfilesConfig{
 	uuidWidthProportion: 0.5,
 }
 
-func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager NetworksManager) *NetworkProfilesModel {
+func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesModel {
 	cols := make([]table.Column, 5)
 	cols[networkProfilesCfg.stateColIdx] = table.Column{
 		Title: "State",
@@ -95,7 +95,7 @@ func NewNetworkProfilesModel(keys networkProfilesKeyMap, networksManager Network
 		focusedTableStyles: table.DefaultStyles(),
 		bluredTableStyles:  table.DefaultStyles(),
 
-		keys:         keys,
+		keys:         keyMap.networkProfiles,
 		netMngr:      networksManager,
 		focusedStyle: lipgloss.NewStyle(),
 		bluredStyle:  lipgloss.NewStyle(),
