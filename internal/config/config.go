@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	AppName        = "nm-tui"
+	AppName        = "lazynet"
 	ConfigFileName = "config.kdl"
 	DefaultKeyword = "default"
 )

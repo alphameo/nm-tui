@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/alphameo/nm-tui/internal/ui/models"
+	"github.com/alphameo/lazynet/internal/ui/models"
 )
 
 // PortalMiddleware implements [models.CaptivePortalOpener] by delegating to the

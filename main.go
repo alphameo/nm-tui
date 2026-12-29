@@ -1,8 +1,8 @@
 package main
 
 import (
-	run "github.com/alphameo/nm-tui/internal"
-	ver "github.com/alphameo/nm-tui/internal/version"
+	run "github.com/alphameo/lazynet/internal"
+	ver "github.com/alphameo/lazynet/internal/version"
 )
 
 // version is overridden at build time with -ldflags "-X main.version=...".

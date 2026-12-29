@@ -4,9 +4,10 @@ import (
 	"strings"
 
 	"charm.land/bubbles/v2/key"
-	"github.com/alphameo/nm-tui/internal/config"
-	"github.com/alphameo/nm-tui/internal/ui/models/tabview"
-	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
+
+	"github.com/alphameo/lazynet/internal/config"
+	"github.com/alphameo/lazynet/internal/ui/models/tabview"
+	"github.com/alphameo/lazynet/internal/ui/models/toggle"
 )
 
 func NewKeyMap(keys []string, keyHelp, desc string) key.Binding {

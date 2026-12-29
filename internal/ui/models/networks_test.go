@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/ui/models"
+	"github.com/alphameo/lazynet/internal/ui/models"
 )
 
 func TestCrossReferenceNetworks(t *testing.T) {

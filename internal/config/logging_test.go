@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/config"
+	"github.com/alphameo/lazynet/internal/config"
 )
 
 func TestDefaultLogConfig(t *testing.T) {
@@ -65,11 +65,11 @@ func TestLogConfigMerge(t *testing.T) {
 		t.Setenv("HOME", home)
 
 		dst := config.DefaultLogConfig()
-		src := &config.LogConfig{FilePath: new("~/nm-tui.log")}
+		src := &config.LogConfig{FilePath: new("~/test.log")}
 		if errs := dst.Merge(src); len(errs) != 0 {
 			t.Fatalf("unexpected errors: %v", errs)
 		}
-		want := filepath.Join(home, "nm-tui.log")
+		want := filepath.Join(home, "test.log")
 		if *dst.FilePath != want {
 			t.Errorf("FilePath = %q, want %q", *dst.FilePath, want)
 		}
@@ -131,10 +131,11 @@ func TestExpandPath(t *testing.T) {
 		home := t.TempDir()
 		t.Setenv("HOME", home)
 
-		got := config.ExpandPath("~/nm-tui/log")
-		want := filepath.Join(home, "nm-tui", "log")
+		src := "~/" + config.AppName + "/log"
+		got := config.ExpandPath(src)
+		want := filepath.Join(home, config.AppName, "log")
 		if got != want {
-			t.Errorf("expandPath(%q) = %q, want %q", "~/nm-tui/log", got, want)
+			t.Errorf("expandPath(%q) = %q, want %q", src, got, want)
 		}
 	})
 
@@ -148,19 +149,19 @@ func TestExpandPath(t *testing.T) {
 
 	t.Run("env vars expanded", func(t *testing.T) {
 		dir := t.TempDir()
-		t.Setenv("NM_TUI_TEST_DIR", dir)
+		t.Setenv("TEST_DIR", dir)
 
-		got := config.ExpandPath("$NM_TUI_TEST_DIR/log")
+		got := config.ExpandPath("$TEST_DIR/log")
 		want := filepath.Join(dir, "log")
 		if got != want {
-			t.Errorf("expandPath($NM_TUI_TEST_DIR/log) = %q, want %q", got, want)
+			t.Errorf("expandPath($TEST_DIR/log) = %q, want %q", got, want)
 		}
 	})
 
 	t.Run("absolute path unchanged", func(t *testing.T) {
 		t.Parallel()
 
-		p := "/tmp/nm-tui.log"
+		p := "/tmp/test.log"
 		if got := config.ExpandPath(p); got != p {
 			t.Errorf("expandPath(%q) = %q, want %q", p, got, p)
 		}

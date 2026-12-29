@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/alphameo/nm-tui/internal/domain"
-	"github.com/alphameo/nm-tui/internal/ui/models"
+	"github.com/alphameo/lazynet/internal/domain"
+	"github.com/alphameo/lazynet/internal/ui/models"
 )
 
 // NetworksMiddleware implements [models.NetworksManager] by delegating to the

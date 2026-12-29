@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/domain"
-	"github.com/alphameo/nm-tui/internal/logging"
-	"github.com/alphameo/nm-tui/internal/ui/models"
+	"github.com/alphameo/lazynet/internal/domain"
+	"github.com/alphameo/lazynet/internal/logging"
+	"github.com/alphameo/lazynet/internal/ui/models"
 )
 
 type record struct {

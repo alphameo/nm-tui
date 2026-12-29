@@ -1,8 +1,8 @@
 package models
 
 import (
-	"github.com/alphameo/nm-tui/internal/domain"
-	"github.com/alphameo/nm-tui/internal/ui/styles"
+	"github.com/alphameo/lazynet/internal/domain"
+	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 func ConvertNetworkMode(mode domain.NetworkMode) string {
