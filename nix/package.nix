@@ -19,6 +19,6 @@ buildGo127Module (finalAttrs: {
     ldflags = [
         "-s"
         "-w"
-        "-X main.version=v${finalAttrs.version}"
+        "-X main.version=${finalAttrs.version}"
     ];
 })

@@ -5,8 +5,8 @@ import (
 	ver "github.com/alphameo/nm-tui/internal/version"
 )
 
-// Injects via `go build -ldflags "-X main.version=$(VERSION)"`.
-var version = "dev"
+// version is overridden at build time with -ldflags "-X main.version=...".
+var version string
 
 func main() {
 	run.Run(ver.Resolve(version))

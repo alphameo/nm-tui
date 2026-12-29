@@ -1,6 +1,6 @@
 .PHONY: all clean build build-dev build-release build-release-snap release-local flake-upd run deps clean-build logs lint lint-fix format test
 
-VERSION ?= $(shell git describe --tags --always 2>/dev/null || echo dev)
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 MAIN="./main.go"
 
 all: build
