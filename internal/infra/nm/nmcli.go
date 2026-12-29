@@ -212,7 +212,8 @@ func (n *CLI) ListProfiles(ctx context.Context) ([]domain.NetworkProfileShort, e
 		}
 
 		uuid := parts[0]
-		ssid, err := n.getProfileSSID(ctx, uuid)
+		var ssid string
+		ssid, err = n.getProfileSSID(ctx, uuid)
 		if err != nil {
 			ssid = ""
 		}
@@ -227,7 +228,8 @@ func (n *CLI) ListProfiles(ctx context.Context) ([]domain.NetworkProfileShort, e
 		res = append(res, wifi)
 		go func(idx int) {
 			defer wg.Done()
-			mode, err := n.getProfileMode(ctx, name)
+			var mode domain.NetworkMode
+			mode, err = n.getProfileMode(ctx, name)
 			if err != nil {
 				mode = domain.NetworkNil
 			}
