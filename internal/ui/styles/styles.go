@@ -47,7 +47,8 @@ var (
 
 	HelpStyles help.Styles
 
-	TabViewStyles tabview.Styles
+	TabViewStyles   tabview.Styles
+	TabContentStyle lipgloss.Style
 
 	OverlayStyle       lipgloss.Style
 	NotifBorderedStyle lipgloss.Style
@@ -80,7 +81,8 @@ func UpdateColorscheme() {
 	MutedStyle = DefaultStyle.Foreground(MutedColor)
 	BoldStyle = DefaultStyle.Bold(true)
 
-	BorderedStyle = DefaultStyle.Border(Border).BorderForeground(TextColor).BorderBackground(BgColor)
+	BorderedStyle = DefaultStyle.Border(Border).
+		BorderForeground(TextColor).BorderBackground(BgColor)
 	BorderedFocusedStyle = BorderedStyle.BorderForeground(AccentColor)
 
 	TableStyles = tableStyles()
@@ -93,6 +95,7 @@ func UpdateColorscheme() {
 	HelpStyles = helpStyles()
 
 	TabViewStyles = tabview.GenerateStyles(BorderedStyle)
+	TabContentStyle = DefaultStyle.Border(tabview.DefaultContentBorder(Border))
 
 	OverlayStyle = DefaultStyle.
 		Border(Border).

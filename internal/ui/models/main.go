@@ -100,11 +100,8 @@ func NewMainModel(
 
 	system := NewSystemModel(netDevices, sysManager)
 
-	tabContentBorder := tabview.DefaultContentBorder(styles.Border)
-	tabContentStyle := styles.DefaultStyle.Border(tabContentBorder)
-	networks.Style = tabContentStyle
-	system.Style = tabContentStyle
-
+	networks.Style = styles.TabContentStyle
+	system.Style = styles.TabContentStyle
 	tabs := tabview.New([]tabview.Tab{
 		{Title: networks.Title(), Content: tabview.Bind(&networks)},
 		{Title: system.Title(), Content: tabview.Bind(&system)},
