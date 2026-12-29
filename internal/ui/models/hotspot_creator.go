@@ -54,7 +54,9 @@ type HotspotCreatorModel struct {
 	keys hotspotCreatorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	TitleStyle lipgloss.Style
+	Style      lipgloss.Style
 }
 
 func NewHotspotCreatorModel(networksManager NetworksManager) *HotspotCreatorModel {
@@ -64,7 +66,9 @@ func NewHotspotCreatorModel(networksManager NetworksManager) *HotspotCreatorMode
 		password: newDefaultPassword(),
 		keys:     keyMap.hotspotCreator,
 		netMngr:  networksManager,
-		Style:    lipgloss.NewStyle(),
+
+		Style:      lipgloss.NewStyle(),
+		TitleStyle: lipgloss.NewStyle(),
 	}
 
 	inp := make([]focus.Focusable, 3)
@@ -193,7 +197,7 @@ func (m *HotspotCreatorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(hotspotCreatorCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(hotspotCreatorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,

@@ -90,19 +90,25 @@ func NewMainModel(
 
 	connector := NewConnectorModel(networksManager)
 	connector.Style = styles.OverlayStyle
+	connector.TitleStyle = styles.DefaultStyle
 	profileCreator := NewProfileCreatorModel(networksManager)
 	profileCreator.Style = styles.OverlayStyle
+	profileCreator.TitleStyle = styles.DefaultStyle
 	hotspotCreator := NewHotspotCreatorModel(networksManager)
 	hotspotCreator.Style = styles.OverlayStyle
+	hotspotCreator.TitleStyle = styles.DefaultStyle
 	profileEditor := NewProfileEditorModel(networksManager)
 	profileEditor.Style = styles.OverlayStyle
+	profileEditor.TitleStyle = styles.DefaultStyle
 	deviceInfo := NewDeviceInfoModel(sysManager)
 	deviceInfo.Style = styles.OverlayStyle
+	deviceInfo.TitleStyle = styles.DefaultStyle
 
 	available := NewAvailableNetworksModel(networksManager)
 	available.FocusedStyle = styles.BorderedFocusedStyle
 	available.BluredStyle = styles.BorderedStyle
 	available.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
+	available.TitleColor = styles.AccentColor
 
 	profiles := NewNetworkProfilesModel(networksManager)
 	profiles.FocusedStyle = styles.BorderedFocusedStyle

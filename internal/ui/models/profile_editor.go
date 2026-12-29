@@ -72,7 +72,9 @@ type ProfileEditorModel struct {
 	keys profileEditorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewProfileEditorModel(networksManager NetworksManager) *ProfileEditorModel {
@@ -93,7 +95,9 @@ func NewProfileEditorModel(networksManager NetworksManager) *ProfileEditorModel 
 
 		keys:    keyMap.profileEditor,
 		netMngr: networksManager,
-		Style:   lipgloss.NewStyle(),
+
+		Style:      lipgloss.NewStyle(),
+		TitleStyle: lipgloss.NewStyle(),
 	}
 
 	inp := make([]focus.Focusable, 4)

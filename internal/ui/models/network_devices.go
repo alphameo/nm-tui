@@ -60,6 +60,7 @@ type NetworkDevicesModel struct {
 
 	FocusedStyle lipgloss.Style
 	BluredStyle  lipgloss.Style
+	TitleStyle   lipgloss.Style
 }
 
 func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
@@ -90,10 +91,12 @@ func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 		focusedTableStyles: table.DefaultStyles(),
 		bluredTableStyles:  table.DefaultStyles(),
 
-		sysMngr:      sysMngr,
-		keys:         keyMap.networkDevices,
+		sysMngr: sysMngr,
+		keys:    keyMap.networkDevices,
+
 		FocusedStyle: lipgloss.NewStyle(),
 		BluredStyle:  lipgloss.NewStyle(),
+		TitleStyle:   styles.AccentStyle,
 	}
 	return model
 }
@@ -191,7 +194,7 @@ func (m *NetworkDevicesModel) View() string {
 	view := m.table.View()
 	style := m.activeStyle()
 	view = style.Render(view)
-	title := styles.AccentStyle.Render("Network Devices")
+	title := m.TitleStyle.Render("Network Devices")
 	return compositor.Compose(
 		title,
 		view,

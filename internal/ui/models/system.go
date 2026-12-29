@@ -67,7 +67,7 @@ func (s *systemState) String() string {
 	case SystemTogglingNetworking:
 		return "Toggling Networking"
 	case SystemDone:
-		return "󰄬"
+		return styles.SymbolCheck
 	default:
 		return "Undefined"
 	}
@@ -103,6 +103,8 @@ type SystemModel struct {
 	sysMngr SystemManager
 
 	Style lipgloss.Style
+
+	ConnectivityStyle lipgloss.Style
 }
 
 func NewSystemModel(
@@ -132,7 +134,9 @@ func NewSystemModel(
 		ControlsStyle: lipgloss.NewStyle().Margin(1, 0),
 		sysMngr:       sysManager,
 		keys:          keyMap.system,
-		Style:         lipgloss.NewStyle(),
+
+		Style:             lipgloss.NewStyle(),
+		ConnectivityStyle: styles.BoldStyle,
 	}
 
 	focuses := make([]focus.Focusable, 4)
@@ -323,7 +327,7 @@ func (m *SystemModel) controlsView() string {
 	networking = lipgloss.JoinHorizontal(lipgloss.Center, "Networking ", networking)
 	networking = zone.Mark(systemCfg.networkingLblID, networking)
 
-	connectivity := styles.BoldStyle.Render(m.connectivity)
+	connectivity := m.ConnectivityStyle.Render(m.connectivity)
 	connectivity = fmt.Sprintf("Connectivity %s", connectivity)
 
 	togglers := lipgloss.JoinVertical(

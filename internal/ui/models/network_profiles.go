@@ -3,6 +3,7 @@ package models
 import (
 	"context"
 	"fmt"
+	"image/color"
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/table"
@@ -33,6 +34,11 @@ type NetworkProfilesModel struct {
 
 	FocusedStyle lipgloss.Style
 	BluredStyle  lipgloss.Style
+
+	TitleColor color.Color
+
+	IconActive    string
+	IconAvailable string
 }
 
 type networkProfilesConfig struct {
@@ -99,6 +105,11 @@ func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesMo
 		netMngr:      networksManager,
 		FocusedStyle: lipgloss.NewStyle(),
 		BluredStyle:  lipgloss.NewStyle(),
+
+		TitleColor: styles.AccentColor,
+
+		IconActive:    styles.SymbolCheck,
+		IconAvailable: styles.SymbolAvailable,
 	}
 
 	return model
@@ -214,7 +225,7 @@ func (m *NetworkProfilesModel) View() string {
 		"Network profiles",
 		"2",
 		*style,
-		styles.AccentColor,
+		m.TitleColor,
 	)
 	return view
 }
@@ -224,9 +235,9 @@ func (m *NetworkProfilesModel) setProfiles(list []NetworkProfileShort, err error
 	for _, profile := range list {
 		var stateIcon string
 		if profile.Active {
-			stateIcon = styles.SymbolCheck
+			stateIcon = m.IconActive
 		} else if profile.Available {
-			stateIcon = styles.SymbolAvailable
+			stateIcon = m.IconAvailable
 		}
 		row := make([]string, 5)
 		row[networkProfilesCfg.uuidColIdx] = profile.UUID

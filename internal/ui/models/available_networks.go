@@ -3,6 +3,7 @@ package models
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"strconv"
 
 	"charm.land/bubbles/v2/key"
@@ -81,6 +82,11 @@ type AvailableNetworksModel struct {
 
 	FocusedStyle lipgloss.Style
 	BluredStyle  lipgloss.Style
+
+	TitleColor color.Color
+
+	IconActive string
+	IconSaved  string
 }
 
 func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetworksModel {
@@ -132,6 +138,9 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 		netMngr:      networksManager,
 		FocusedStyle: lipgloss.NewStyle(),
 		BluredStyle:  lipgloss.NewStyle(),
+
+		IconActive: styles.SymbolCheck,
+		IconSaved:  styles.SymbolSaved,
 	}
 
 	return model
@@ -250,7 +259,7 @@ func (m *AvailableNetworksModel) View() string {
 		"Available networks",
 		"1",
 		*style,
-		styles.AccentColor,
+		m.TitleColor,
 	)
 	return view
 }
@@ -260,9 +269,9 @@ func (m *AvailableNetworksModel) setAvailable(list []AvailableNetwork, err error
 	for _, net := range list {
 		var state string
 		if net.Active {
-			state = styles.SymbolCheck
+			state = m.IconActive
 		} else if net.ProfileExists {
-			state = styles.SymbolSaved
+			state = m.IconSaved
 		}
 		row := make([]string, 8)
 		row[availableNetworksCfg.stateColIdx] = state

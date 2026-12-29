@@ -9,7 +9,6 @@ import (
 	"charm.land/lipgloss/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -28,7 +27,9 @@ type DeviceInfoModel struct {
 	viewport viewport.Model
 
 	sysMngr SystemManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewDeviceInfoModel(deviceManager SystemManager) *DeviceInfoModel {
@@ -36,7 +37,9 @@ func NewDeviceInfoModel(deviceManager SystemManager) *DeviceInfoModel {
 	model := &DeviceInfoModel{
 		viewport: info,
 		sysMngr:  deviceManager,
-		Style:    lipgloss.NewStyle(),
+
+		Style:      lipgloss.NewStyle(),
+		TitleStyle: lipgloss.NewStyle(),
 	}
 
 	return model
@@ -84,7 +87,7 @@ func (m *DeviceInfoModel) View() string {
 	view := m.viewport.View()
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(deviceInfoCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(deviceInfoCfg.title))
 	view = compositor.Compose(
 		title,
 		view,

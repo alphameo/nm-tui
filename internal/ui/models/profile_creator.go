@@ -62,7 +62,9 @@ type ProfileCreatorModel struct {
 	keys profileCreatorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorModel {
@@ -75,7 +77,9 @@ func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorMode
 		keys: keyMap.profileCreator,
 
 		netMngr: networksManager,
-		Style:   lipgloss.NewStyle(),
+
+		Style:      lipgloss.NewStyle(),
+		TitleStyle: lipgloss.NewStyle(),
 	}
 
 	inp := make([]focus.Focusable, 4)
@@ -226,7 +230,7 @@ func (m *ProfileCreatorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(profileCreatorCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(profileCreatorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,

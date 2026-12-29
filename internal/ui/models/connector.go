@@ -51,7 +51,9 @@ type ConnectorModel struct {
 	keys connectorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
@@ -61,7 +63,9 @@ func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
 		password: newDefaultPassword(),
 		keys:     keyMap.connector,
 		netMngr:  networksManager,
-		Style:    lipgloss.NewStyle(),
+
+		Style:      lipgloss.NewStyle(),
+		TitleStyle: lipgloss.NewStyle(),
 	}
 
 	inp := make([]focus.Focusable, 2)
@@ -167,7 +171,7 @@ func (m *ConnectorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(connectorCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(connectorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,
