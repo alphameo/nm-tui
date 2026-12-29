@@ -17,6 +17,15 @@ import (
 type mainConfig struct {
 	notificationCloseTime time.Duration
 	rescanInterval        time.Duration
+	networksTabIdx int
+	systemTabIdx int
+}
+
+var mainCfg = mainConfig{
+	notificationCloseTime: 50 * time.Second,
+	rescanInterval:        10 * time.Second,
+	networksTabIdx: 0,
+	systemTabIdx : 1,
 }
 
 type popupKind int
@@ -31,11 +40,6 @@ const (
 	popupProfileCreator
 	popupProfileEditor
 )
-
-var mainCfg = mainConfig{
-	notificationCloseTime: 50 * time.Second,
-	rescanInterval:        10 * time.Second,
-}
 
 type mainKeyMap struct {
 	quit       key.Binding
@@ -427,7 +431,7 @@ func (m *MainModel) activeBindingsShort() []key.Binding {
 	keys := m.help.mainShort()
 
 	switch m.tabs.ActiveTabIndex() {
-	case 1: // Device tab
+	case mainCfg.systemTabIdx:
 		keys = append(keys, m.help.systemShort()...)
 		if m.system.netDevices.Focused() {
 			keys = append(keys, m.help.netDevicesShort()...)
