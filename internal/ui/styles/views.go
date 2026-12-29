@@ -36,10 +36,11 @@ func ViewInputWithValidation(password *textinput.Model) string {
 		view = lipgloss.JoinHorizontal(
 			lipgloss.Center,
 			view,
+			" ",
 			SymbolColoredError,
 		)
 	} else {
-		view = DefaultStyle.PaddingRight(1).Render(view)
+		view = DefaultStyle.PaddingRight(2).Render(view)
 	}
 
 	return view
