@@ -211,7 +211,7 @@ func (m *ProfileCreatorModel) View() string {
 
 	hidden := m.hidden.View()
 	hidden = zone.Mark(profileCreatorCfg.hiddenBtnID, hidden)
-	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden ", hidden)
+	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden   ", hidden)
 	hidden = zone.Mark(profileCreatorCfg.hiddenLblID, hidden)
 
 	fields := make([]string, 4)
