@@ -63,7 +63,7 @@ func TestLoadExampleConfig(t *testing.T) {
 	// deviation is the example log path, whose "~" is expanded to $HOME.
 	// Update this expectation by hand when you change config.example.kdl.
 	want := config.DefaultConfig()
-	want.Logging.FilePath = new(filepath.Join(home, ".local", "state", "nm-tui", "log"))
+	want.Logging.FilePath = new(filepath.Join(home, ".local", "state", config.AppName, "log"))
 	assertConfigEqual(t, "config.example.kdl decodes to defaults", cfg, want)
 }
 
