@@ -23,10 +23,11 @@ var (
 )
 
 var (
-	SymbolColoredError string
-	SymbolsToggle      toggle.Symbols
-	SymbolEllipsis     string
-	SymbolSeparator    string
+	SymbolColoredError        string
+	SymbolsToggle             toggle.Symbols
+	SymbolsPasswordVisibility toggle.Symbols
+	SymbolEllipsis            string
+	SymbolSeparator           string
 )
 
 var spinnerMeter = spinner.Spinner{
