@@ -1,5 +1,5 @@
-// Fully-commented example config for nm-tui.
-// Copy this file to $XDG_CONFIG_HOME/nm-tui/config.kdl and adjust to your taste.
+// Fully-commented example config for lazynet.
+// Copy this file to $XDG_CONFIG_HOME/lazynet/config.kdl and adjust to your taste.
 //
 // All settings have defaults; the user config is merged on top of them.
 // You do NOT need to copy this file — only include the sections you
@@ -68,9 +68,9 @@ icons {
 logging {
     level "error" // variants: "debug", "info", "warn", "error"
 
-    // Defaults to $XDG_STATE_HOME/nm-tui/log (e.g. ~/.local/state/nm-tui/log).
+    // Defaults to $XDG_STATE_HOME/lazynet/log (e.g. ~/.local/state/lazynet/log).
     // "~" and environment variables ($VAR) are expanded.
-    file_path "~/.local/state/nm-tui/log"
+    file_path "~/.local/state/lazynet/log"
 }
 
 // Every mapping can be present in several variants.

@@ -1,12 +1,12 @@
-# nm-tui
+# lazynet
 
-![License](https://img.shields.io/github/license/alphameo/nm-tui)
-![Go Version](https://img.shields.io/github/go-mod/go-version/alphameo/nm-tui)
-![GitHub stars](https://img.shields.io/github/stars/alphameo/nm-tui)
+![License](https://img.shields.io/github/license/alphameo/lazynet)
+![Go Version](https://img.shields.io/github/go-mod/go-version/alphameo/lazynet)
+![GitHub stars](https://img.shields.io/github/stars/alphameo/lazynet)
 
 Lightweight TUI wrapper for [NetworkManager](https://gitlab.freedesktop.org/NetworkManager/NetworkManager)
 
-Why `nm-tui`: built-in `nmtui` doesn't look great and there aren't many TUI alternatives
+Why `lazynet`: built-in `nmtui` doesn't look great and there aren't many TUI alternatives
 
 ## 📌 Table of Contents
 
@@ -80,7 +80,7 @@ Why `nm-tui`: built-in `nmtui` doesn't look great and there aren't many TUI alte
 ## Requirements
 
 - [`NetworkManager`](https://gitlab.freedesktop.org/NetworkManager/NetworkManager) as the main network manager
-- [`Go`](https://github.com/golang/go) ![Go Version](https://img.shields.io/github/go-mod/go-version/alphameo/nm-tui?label=)
+- [`Go`](https://github.com/golang/go) ![Go Version](https://img.shields.io/github/go-mod/go-version/alphameo/lazynet?label=)
 - (optional) `xdg-open` + `ip` on Linux -- opens captive portal for connecting to the public WiFi-networks
 - [Nerd Font](https://www.nerdfonts.com/font-downloads)
 
@@ -91,52 +91,52 @@ Why `nm-tui`: built-in `nmtui` doesn't look great and there aren't many TUI alte
 Requires [Go](https://github.com/golang/go) installed.
 
 ```bash
-go install github.com/alphameo/nm-tui@latest
+go install github.com/alphameo/lazynet@latest
 ```
 
 The binary is placed in `$(go env GOPATH)/bin`.
 
 ```bash
 # Run directly
-$(go env GOPATH)/bin/nm-tui
+$(go env GOPATH)/bin/lazynet
 
 # If you have the `$(go env GOPATH)/bin` directory in your `PATH` just run
-nm-tui
+lazynet
 ```
 
-To use just `nm-tui` add the `$(go env GOPATH)/bin` directory to your `PATH`
+To use just `lazynet` add the `$(go env GOPATH)/bin` directory to your `PATH`
 
 ### Nix
 
 With [Nix](https://nixos.org) and flakes enabled to run once:
 
 ```bash
-nix run github:alphameo/nm-tui
+nix run github:alphameo/lazynet
 ```
 
 Or install into your profile permanently:
 
 ```bash
-nix profile install github:alphameo/nm-tui
+nix profile install github:alphameo/lazynet
 ```
 
 ### Binary
 
-Move binary `nm-tui` into `/usr/bin` or add location to `PATH` if you want system-wide access.
+Move binary `lazynet` into `/usr/bin` or add location to `PATH` if you want system-wide access.
 
 ### Prebuilt binary
 
 Load the latest archive for your architecture from the
-[releases page](https://github.com/alphameo/nm-tui/releases).
+[releases page](https://github.com/alphameo/lazynet/releases).
 
 #### Manual
 
 Clone repo
 
 ```bash
-git clone https://github.com/alphameo/nm-tui.git
+git clone https://github.com/alphameo/lazynet.git
 # or
-git clone git@github.com:alphameo/nm-tui.git
+git clone git@github.com:alphameo/lazynet.git
 ```
 
 Generate binary:
@@ -148,11 +148,11 @@ make build
 make clean-build
 ```
 
-Binary generated at `./bin/nm-tui`
+Binary generated at `./bin/lazynet`
 
 ## Configuration
 
-Config is placed at `$XDG_CONFIG_HOME/nm-tui/config.kdl` (e.g. `~/.config/nm-tui/config.kdl`).
+Config is placed at `$XDG_CONFIG_HOME/lazynet/config.kdl` (e.g. `~/.config/lazynet/config.kdl`).
 
 All settings have default values, with which the user configuration is subsequently merged.
 
@@ -172,7 +172,7 @@ keys {
 
 ## Tech Stack
 
-- Programming language [Go](https://github.com/golang/go) ![Go Version](https://img.shields.io/github/go-mod/go-version/alphameo/nm-tui?label=)
+- Programming language [Go](https://github.com/golang/go) ![Go Version](https://img.shields.io/github/go-mod/go-version/alphameo/lazynet?label=)
 - TUI framework [Bubbletea](https://github.com/charmbracelet/bubbletea) with [Bubbles](https://github.com/charmbracelet/bubbles) and [Lipgloss](https://github.com/charmbracelet/lipgloss)
 
 ## Contributing
