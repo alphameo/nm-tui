@@ -123,7 +123,7 @@ func NewSystemModel(
 		netDevices:       networkDevices,
 		indicatorSpinner: s,
 		indicatorState:   SystemDone,
-		IndicatorStyle:   lipgloss.NewStyle(),
+		IndicatorStyle:   styles.DefaultStyle,
 
 		wwan:       wwan,
 		wifi:       wifi,
@@ -131,7 +131,7 @@ func NewSystemModel(
 
 		connectivity: "",
 
-		ControlsStyle: lipgloss.NewStyle().Margin(1, 0),
+		ControlsStyle: styles.DefaultStyle.Margin(1, 0),
 		sysMngr:       sysManager,
 		keys:          keyMap.system,
 

@@ -6,6 +6,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
+
+	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type confirmConfig struct {
@@ -32,7 +34,7 @@ type ConfirmModel struct {
 
 func NewConfirmModel() *ConfirmModel {
 	return &ConfirmModel{
-		Style: lipgloss.NewStyle(),
+		Style: styles.OverlayStyle,
 		keys:  keyMap.confirm,
 		help:  newDefaultHelp(),
 	}

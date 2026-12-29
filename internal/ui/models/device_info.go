@@ -9,6 +9,7 @@ import (
 	"charm.land/lipgloss/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
 
+	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -38,8 +39,8 @@ func NewDeviceInfoModel(deviceManager SystemManager) *DeviceInfoModel {
 		viewport: info,
 		sysMngr:  deviceManager,
 
-		Style:      lipgloss.NewStyle(),
-		TitleStyle: lipgloss.NewStyle(),
+		Style:      styles.OverlayStyle,
+		TitleStyle: styles.DefaultStyle,
 	}
 
 	return model

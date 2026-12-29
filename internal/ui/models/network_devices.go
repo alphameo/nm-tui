@@ -94,10 +94,16 @@ func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 		sysMngr: sysMngr,
 		keys:    keyMap.networkDevices,
 
-		FocusedStyle: lipgloss.NewStyle(),
-		BluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: styles.BorderedFocusedStyle,
+		BluredStyle:  styles.BorderedStyle,
 		TitleStyle:   styles.AccentStyle,
 	}
+
+	model.SetTableStyles(
+		styles.TableStyles,
+		styles.DataTableStyles,
+	)
+
 	return model
 }
 

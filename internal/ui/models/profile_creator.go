@@ -78,8 +78,8 @@ func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorMode
 
 		netMngr: networksManager,
 
-		Style:      lipgloss.NewStyle(),
-		TitleStyle: lipgloss.NewStyle(),
+		Style:      styles.OverlayStyle,
+		TitleStyle: styles.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 4)

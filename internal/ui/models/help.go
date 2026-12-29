@@ -56,8 +56,8 @@ func NewHelpModel() *HelpModel {
 		help:     h,
 		keys:     keyMap.help,
 
-		FullStyle:    lipgloss.NewStyle(),
-		ShortStyle:   lipgloss.NewStyle().MaxHeight(1),
+		FullStyle:    styles.OverlayStyle,
+		ShortStyle:   styles.DefaultStyle.MaxHeight(1),
 		TitleStyle:   styles.DefaultStyle,
 		HeadingStyle: styles.AccentStyle,
 	}

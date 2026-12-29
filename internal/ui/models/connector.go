@@ -64,8 +64,8 @@ func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
 		keys:     keyMap.connector,
 		netMngr:  networksManager,
 
-		Style:      lipgloss.NewStyle(),
-		TitleStyle: lipgloss.NewStyle(),
+		Style:      styles.OverlayStyle,
+		TitleStyle: styles.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 2)

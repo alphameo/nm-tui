@@ -104,7 +104,7 @@ func NewNetworksModel(
 		profiles:  netProfiles,
 
 		indicatorSpinner: s,
-		IndicatorStyle:   lipgloss.NewStyle(),
+		IndicatorStyle:   styles.DefaultStyle,
 
 		netMngr: networksManager,
 		portal:  portalOpener,

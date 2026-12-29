@@ -130,18 +130,23 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 	)
 
 	model := &AvailableNetworksModel{
-		table:              t,
-		focusedTableStyles: table.DefaultStyles(),
-		bluredTableStyles:  table.DefaultStyles(),
+		table: t,
 
 		keys:         keyMap.availableNetworks,
 		netMngr:      networksManager,
-		FocusedStyle: lipgloss.NewStyle(),
-		BluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: styles.BorderedFocusedStyle,
+		BluredStyle:  styles.BorderedStyle,
+
+		TitleColor: styles.AccentColor,
 
 		IconActive: styles.SymbolCheck,
 		IconSaved:  styles.SymbolSaved,
 	}
+
+	model.SetTableStyles(
+		styles.TableStyles,
+		styles.DataTableStyles,
+	)
 
 	return model
 }

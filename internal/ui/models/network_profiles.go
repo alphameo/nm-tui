@@ -97,20 +97,23 @@ func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesMo
 	t := table.New(table.WithColumns(cols))
 
 	model := &NetworkProfilesModel{
-		table:              t,
-		focusedTableStyles: table.DefaultStyles(),
-		bluredTableStyles:  table.DefaultStyles(),
+		table: t,
 
 		keys:         keyMap.networkProfiles,
 		netMngr:      networksManager,
-		FocusedStyle: lipgloss.NewStyle(),
-		BluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: styles.BorderedFocusedStyle,
+		BluredStyle:  styles.BorderedStyle,
 
 		TitleColor: styles.AccentColor,
 
 		IconActive:    styles.SymbolCheck,
 		IconAvailable: styles.SymbolAvailable,
 	}
+
+	model.SetTableStyles(
+		styles.TableStyles,
+		styles.DataTableStyles,
+	)
 
 	return model
 }
