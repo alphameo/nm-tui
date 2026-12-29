@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
@@ -62,6 +63,12 @@ func newDefaultSpinner() spinner.Model {
 	s.Style = styles.DefaultStyle
 	s.Spinner = styles.Spinner
 	return s
+}
+
+func newDefaultHelp() help.Model {
+	h := help.New()
+	h.Styles = styles.HelpStyles
+	return h
 }
 
 var ErrPasswordFmt = errors.New("wrong password format")

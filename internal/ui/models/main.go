@@ -100,21 +100,21 @@ func NewMainModel(
 	deviceInfo.Style = styles.OverlayStyle
 
 	available := NewAvailableNetworksModel(networksManager)
-	available.focusedStyle = styles.BorderedFocusedStyle
-	available.bluredStyle = styles.BorderedStyle
+	available.FocusedStyle = styles.BorderedFocusedStyle
+	available.BluredStyle = styles.BorderedStyle
 	available.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
 
 	profiles := NewNetworkProfilesModel(networksManager)
-	profiles.focusedStyle = styles.BorderedFocusedStyle
-	profiles.bluredStyle = styles.BorderedStyle
+	profiles.FocusedStyle = styles.BorderedFocusedStyle
+	profiles.BluredStyle = styles.BorderedStyle
 	profiles.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
 
 	networks := NewNetworksModel(available, profiles, networksManager, portalOpener)
 	networks.IndicatorStyle = styles.DefaultStyle
 
 	netDevices := NewNetworkDevicesModel(sysManager)
-	netDevices.focusedStyle = styles.BorderedFocusedStyle
-	netDevices.bluredStyle = styles.BorderedStyle
+	netDevices.FocusedStyle = styles.BorderedFocusedStyle
+	netDevices.BluredStyle = styles.BorderedStyle
 	netDevices.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
 
 	system := NewSystemModel(netDevices, sysManager)
@@ -136,8 +136,8 @@ func NewMainModel(
 	notifStyle := lipgloss.NewStyle().Inherit(styles.NotifBorderedStyle)
 	n := Notification{style: notifStyle, closeTime: mainCfg.notificationCloseTime}
 
-	confirmStyle := styles.OverlayStyle
-	confirm := NewConfirmModel(confirmStyle)
+	confirm := NewConfirmModel()
+	confirm.Style = styles.OverlayStyle
 
 	help := NewHelpModel()
 	help.FullStyle = styles.OverlayStyle

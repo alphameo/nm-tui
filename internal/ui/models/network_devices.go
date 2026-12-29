@@ -58,8 +58,8 @@ type NetworkDevicesModel struct {
 
 	sysMngr SystemManager
 
-	focusedStyle lipgloss.Style
-	bluredStyle  lipgloss.Style
+	FocusedStyle lipgloss.Style
+	BluredStyle  lipgloss.Style
 }
 
 func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
@@ -92,17 +92,17 @@ func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 
 		sysMngr:      sysMngr,
 		keys:         keyMap.networkDevices,
-		focusedStyle: lipgloss.NewStyle(),
-		bluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: lipgloss.NewStyle(),
+		BluredStyle:  lipgloss.NewStyle(),
 	}
 	return model
 }
 
 func (m *NetworkDevicesModel) Resize(width, height int) {
-	m.focusedStyle = sizedStyle(m.focusedStyle, width, height)
-	m.bluredStyle = sizedStyle(m.bluredStyle, width, height)
+	m.FocusedStyle = sizedStyle(m.FocusedStyle, width, height)
+	m.BluredStyle = sizedStyle(m.BluredStyle, width, height)
 
-	width, height = innerSize(m.focusedStyle, width, height)
+	width, height = innerSize(m.FocusedStyle, width, height)
 
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)
@@ -120,9 +120,9 @@ func (m *NetworkDevicesModel) Resize(width, height int) {
 	m.table.Columns()[networkDevicesCfg.connColIdx].Width = connWidth
 	m.table.UpdateViewport()
 }
-func (m *NetworkDevicesModel) Width() int { return m.focusedStyle.GetWidth() }
+func (m *NetworkDevicesModel) Width() int { return m.FocusedStyle.GetWidth() }
 
-func (m *NetworkDevicesModel) Height() int { return m.focusedStyle.GetHeight() }
+func (m *NetworkDevicesModel) Height() int { return m.FocusedStyle.GetHeight() }
 
 func (m *NetworkDevicesModel) Focused() bool { return m.focus }
 
@@ -141,9 +141,9 @@ func (m *NetworkDevicesModel) Blur() {
 
 func (m *NetworkDevicesModel) activeStyle() *lipgloss.Style {
 	if m.focus {
-		return &m.focusedStyle
+		return &m.FocusedStyle
 	}
-	return &m.bluredStyle
+	return &m.BluredStyle
 }
 
 func (m *NetworkDevicesModel) UpdateTable() {

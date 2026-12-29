@@ -31,8 +31,8 @@ type NetworkProfilesModel struct {
 
 	netMngr NetworksManager
 
-	focusedStyle lipgloss.Style
-	bluredStyle  lipgloss.Style
+	FocusedStyle lipgloss.Style
+	BluredStyle  lipgloss.Style
 }
 
 type networkProfilesConfig struct {
@@ -97,18 +97,18 @@ func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesMo
 
 		keys:         keyMap.networkProfiles,
 		netMngr:      networksManager,
-		focusedStyle: lipgloss.NewStyle(),
-		bluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: lipgloss.NewStyle(),
+		BluredStyle:  lipgloss.NewStyle(),
 	}
 
 	return model
 }
 
 func (m *NetworkProfilesModel) Resize(width, height int) {
-	m.focusedStyle = sizedStyle(m.focusedStyle, width, height)
-	m.bluredStyle = sizedStyle(m.bluredStyle, width, height)
+	m.FocusedStyle = sizedStyle(m.FocusedStyle, width, height)
+	m.BluredStyle = sizedStyle(m.BluredStyle, width, height)
 
-	width, height = innerSize(m.focusedStyle, width, height)
+	width, height = innerSize(m.FocusedStyle, width, height)
 
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)
@@ -129,9 +129,9 @@ func (m *NetworkProfilesModel) Resize(width, height int) {
 	m.table.UpdateViewport()
 }
 
-func (m *NetworkProfilesModel) Width() int { return m.focusedStyle.GetWidth() }
+func (m *NetworkProfilesModel) Width() int { return m.FocusedStyle.GetWidth() }
 
-func (m *NetworkProfilesModel) Height() int { return m.focusedStyle.GetHeight() }
+func (m *NetworkProfilesModel) Height() int { return m.FocusedStyle.GetHeight() }
 
 func (m *NetworkProfilesModel) Focus() tea.Cmd {
 	m.focus = true
@@ -152,9 +152,9 @@ func (m *NetworkProfilesModel) Focused() bool {
 
 func (m *NetworkProfilesModel) activeStyle() *lipgloss.Style {
 	if m.focus {
-		return &m.focusedStyle
+		return &m.FocusedStyle
 	}
-	return &m.bluredStyle
+	return &m.BluredStyle
 }
 
 func (m *AvailableNetworksModel) UpdateTable() {

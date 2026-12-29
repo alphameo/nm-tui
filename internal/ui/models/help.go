@@ -43,8 +43,7 @@ type HelpModel struct {
 func NewHelpModel() *HelpModel {
 	v := newDefaultViewport()
 	v.MouseWheelEnabled = true
-	h := help.New()
-	h.Styles = styles.HelpStyles
+	h := newDefaultHelp()
 	h.Ellipsis = styles.SymbolEllipsis
 	h.ShortSeparator = fmt.Sprintf(" %s ", styles.SymbolSeparator)
 
