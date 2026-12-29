@@ -7,7 +7,7 @@ let
 in
 buildGo127Module (finalAttrs: {
     pname = "lazynet";
-    version = "0.3.3+${rev}";
+    version = "1.0.0+${rev}";
     src = ../.;
 
     vendorHash = "sha256-gaL5jkZeT9PI0qjwkBcXFg48O4eXknsMHOdLscula9Y=";
