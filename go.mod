@@ -1,4 +1,4 @@
-module github.com/alphameo/nm-tui
+module github.com/alphameo/lazynet
 
 go 1.27.1
 
