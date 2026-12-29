@@ -6,7 +6,7 @@ let
     rev = self.shortRev or self.dirtyShortRev;
 in
 buildGo127Module (finalAttrs: {
-    pname = "nm-tui";
+    pname = "lazynet";
     version = "0.3.3+${rev}";
     src = ../.;
 
