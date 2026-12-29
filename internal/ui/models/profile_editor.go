@@ -249,7 +249,12 @@ func (m *ProfileEditorModel) View() string {
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileEditorCfg.nameID, name)
 
-	password := styles.ViewInputWithValidation(&m.password)
+	password := m.password.View()
+	password = styles.ViewInputWithValidation(
+		password,
+		m.password.Focused(),
+		m.password.Err,
+	)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(profileEditorCfg.pwID, password)
 
@@ -261,7 +266,12 @@ func (m *ProfileEditorModel) View() string {
 	autoconn = lipgloss.JoinHorizontal(lipgloss.Center, "Autoconnect  ", autoconn)
 	autoconn = zone.Mark(profileEditorCfg.autoconnLblID, autoconn)
 
-	autoconnPrior := styles.ViewInputWithValidation(&m.autoconnPriority)
+	autoconnPrior := m.autoconnPriority.View()
+	autoconnPrior = styles.ViewInputWithValidation(
+		autoconnPrior,
+		m.autoconnPriority.Focused(),
+		m.autoconnPriority.Err,
+	)
 	autoconnPrior = lipgloss.JoinHorizontal(lipgloss.Center, "  - priority ", autoconnPrior)
 	autoconnPrior = zone.Mark(profileEditorCfg.autoconnPriorityID, autoconnPrior)
 

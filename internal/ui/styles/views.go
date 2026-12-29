@@ -1,7 +1,6 @@
 package styles
 
 import (
-	"charm.land/bubbles/v2/textinput"
 	"charm.land/lipgloss/v2"
 )
 
@@ -23,16 +22,15 @@ func ViewBorderedFocusable(component focusable) string {
 	return view
 }
 
-func ViewInputWithValidation(password *textinput.Model) string {
-	view := password.View()
+func ViewInputWithValidation(view string, focused bool, err error) string {
 	var style lipgloss.Style
-	if password.Focused() {
+	if focused {
 		style = BorderedFocusedStyle
 	} else {
 		style = BorderedStyle
 	}
 	view = style.Render(view)
-	if password.Err != nil {
+	if err != nil {
 		view = lipgloss.JoinHorizontal(
 			lipgloss.Center,
 			view,

@@ -171,7 +171,12 @@ func (m *HotspotCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 }
 
 func (m *HotspotCreatorModel) View() string {
-	ssid := styles.ViewInputWithValidation(&m.ssid)
+	ssid := m.ssid.View()
+	ssid = styles.ViewInputWithValidation(
+		ssid,
+		m.ssid.Focused(),
+		m.ssid.Err,
+	)
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(hotspotCreatorCfg.ssidID, ssid)
 
@@ -179,7 +184,8 @@ func (m *HotspotCreatorModel) View() string {
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(hotspotCreatorCfg.nameID, name)
 
-	password := styles.ViewInputWithValidation(&m.password)
+	password := m.password.View()
+	password = styles.ViewInputWithValidation(password, m.password.Focused(), m.password.Err)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(hotspotCreatorCfg.pwID, password)
 

@@ -152,7 +152,12 @@ func (m *ConnectorModel) View() string {
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(connectorCfg.nameID, name)
 
-	password := styles.ViewInputWithValidation(&m.password)
+	password := m.password.View()
+	password = styles.ViewInputWithValidation(
+		password,
+		m.password.Focused(),
+		m.password.Err,
+	)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(connectorCfg.pwID, password)
 

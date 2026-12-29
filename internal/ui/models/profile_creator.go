@@ -197,7 +197,12 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 }
 
 func (m *ProfileCreatorModel) View() string {
-	ssid := styles.ViewInputWithValidation(&m.ssid)
+	ssid := m.ssid.View()
+	ssid = styles.ViewInputWithValidation(
+		ssid,
+		m.ssid.Focused(),
+		m.ssid.Err,
+	)
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
@@ -205,7 +210,12 @@ func (m *ProfileCreatorModel) View() string {
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileCreatorCfg.nameID, name)
 
-	password := styles.ViewInputWithValidation(&m.password)
+	password := m.password.View()
+	password = styles.ViewInputWithValidation(
+		password,
+		m.password.Focused(),
+		m.password.Err,
+	)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(profileCreatorCfg.pwID, password)
 
@@ -214,15 +224,12 @@ func (m *ProfileCreatorModel) View() string {
 	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden   ", hidden)
 	hidden = zone.Mark(profileCreatorCfg.hiddenLblID, hidden)
 
-	fields := make([]string, 4)
-	fields[profileCreatorCfg.ssidIdx] = ssid
-	fields[profileCreatorCfg.nameIdx] = name
-	fields[profileCreatorCfg.pwIdx] = password
-	fields[profileCreatorCfg.hiddenIdx] = hidden
-
 	view := lipgloss.JoinVertical(
 		lipgloss.Left,
-		fields...,
+		ssid,
+		name,
+		password,
+		hidden,
 	)
 
 	view = m.Style.Render(view)
