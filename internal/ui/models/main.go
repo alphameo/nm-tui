@@ -17,15 +17,15 @@ import (
 type mainConfig struct {
 	notificationCloseTime time.Duration
 	rescanInterval        time.Duration
-	networksTabIdx int
-	systemTabIdx int
+	networksTabIdx        int
+	systemTabIdx          int
 }
 
 var mainCfg = mainConfig{
 	notificationCloseTime: 50 * time.Second,
 	rescanInterval:        10 * time.Second,
-	networksTabIdx: 0,
-	systemTabIdx : 1,
+	networksTabIdx:        0,
+	systemTabIdx:          1,
 }
 
 type popupKind int
