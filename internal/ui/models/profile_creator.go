@@ -109,52 +109,16 @@ func (m *ProfileCreatorModel) Init() tea.Cmd {
 	return m.focuses.SetFocusIdx(0)
 }
 
+//nolint:dupl // Separate models: low coupling
 func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		switch {
-		case key.Matches(msg, m.keys.next):
-			return m, m.focuses.FocusCycleNextCmd()
-		case key.Matches(msg, m.keys.prev):
-			return m, m.focuses.FocusCyclePrevCmd()
-		case key.Matches(msg, m.keys.togglePWVisibility):
-			if m.password.EchoMode == textinput.EchoPassword {
-				m.password.EchoMode = textinput.EchoNormal
-			} else {
-				m.password.EchoMode = textinput.EchoPassword
-			}
-			return m, nil
-		case key.Matches(msg, m.keys.create):
-			if m.password.Err != nil || m.ssid.Err != nil {
-				return m, nil
-			}
-			return m, tea.Sequence(
-				ClosePopupCmd(),
-				m.createProfileCmd(),
-			)
+		if cmd, handled := m.tryHandleKeyPress(msg); handled {
+			return m, cmd
 		}
 	case tea.MouseReleaseMsg:
-		if !zone.Get(profileCreatorCfg.windowID).InBounds(msg) {
-			return m, ClosePopupCmd()
-		}
-		if msg.Button != tea.MouseLeft {
-			return m, nil
-		}
-		if zone.Get(profileCreatorCfg.ssidID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(profileCreatorCfg.ssidIdx)
-		}
-		if zone.Get(profileCreatorCfg.nameID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(profileCreatorCfg.nameIdx)
-		}
-		if zone.Get(profileCreatorCfg.pwID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx)
-		}
-
-		if zone.Get(profileCreatorCfg.hiddenLblID).InBounds(msg) {
-			if zone.Get(profileCreatorCfg.hiddenBtnID).InBounds(msg) {
-				m.hidden.SetValue(!m.hidden.Value())
-			}
-			return m, m.focuses.SetFocusIdx(profileCreatorCfg.hiddenIdx)
+		if cmd, handled := m.tryHandleMouseRelease(msg); handled {
+			return m, cmd
 		}
 	}
 
@@ -174,6 +138,61 @@ func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd
 	cmds = append(cmds, cmd)
 
 	return m, tea.Batch(cmds...)
+}
+
+//nolint:dupl // Separate models: low coupling
+func (m *ProfileCreatorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
+	switch {
+	case key.Matches(msg, m.keys.next):
+		return m.focuses.FocusCycleNextCmd(), true
+	case key.Matches(msg, m.keys.prev):
+		return m.focuses.FocusCyclePrevCmd(), true
+	case key.Matches(msg, m.keys.togglePWVisibility):
+		if m.password.EchoMode == textinput.EchoPassword {
+			m.password.EchoMode = textinput.EchoNormal
+		} else {
+			m.password.EchoMode = textinput.EchoPassword
+		}
+		return nil, true
+	case key.Matches(msg, m.keys.create):
+		if m.password.Err != nil || m.ssid.Err != nil {
+			return nil, true
+		}
+		return tea.Sequence(
+				ClosePopupCmd(),
+				m.createProfileCmd(),
+			),
+			true
+	}
+
+	return nil, false
+}
+
+func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
+	if !zone.Get(profileCreatorCfg.windowID).InBounds(msg) {
+		return ClosePopupCmd(), true
+	}
+	if msg.Button != tea.MouseLeft {
+		return nil, true
+	}
+	if zone.Get(profileCreatorCfg.ssidID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(profileCreatorCfg.ssidIdx), true
+	}
+	if zone.Get(profileCreatorCfg.nameID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(profileCreatorCfg.nameIdx), true
+	}
+	if zone.Get(profileCreatorCfg.pwID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx), true
+	}
+
+	if zone.Get(profileCreatorCfg.hiddenLblID).InBounds(msg) {
+		if zone.Get(profileCreatorCfg.hiddenBtnID).InBounds(msg) {
+			m.hidden.SetValue(!m.hidden.Value())
+		}
+		return m.focuses.SetFocusIdx(profileCreatorCfg.hiddenIdx), true
+	}
+
+	return nil, false
 }
 
 func (m *ProfileCreatorModel) View() string {

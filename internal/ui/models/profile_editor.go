@@ -148,52 +148,16 @@ func (m *ProfileEditorModel) Init() tea.Cmd {
 	return m.focuses.SetFocusIdx(0)
 }
 
+//nolint:dupl // Separate models: low coupling
 func (m *ProfileEditorModel) Update(msg tea.Msg) (*ProfileEditorModel, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		switch {
-		case key.Matches(msg, m.keys.next):
-			return m, m.focuses.FocusCycleNextCmd()
-		case key.Matches(msg, m.keys.prev):
-			return m, m.focuses.FocusCyclePrevCmd()
-		case key.Matches(msg, m.keys.togglePWVisibility):
-			if m.password.EchoMode == textinput.EchoPassword {
-				m.password.EchoMode = textinput.EchoNormal
-			} else {
-				m.password.EchoMode = textinput.EchoPassword
-			}
-			return m, nil
-		case key.Matches(msg, m.keys.save):
-			if m.password.Err != nil {
-				return m, nil
-			}
-			return m, tea.Sequence(
-				ClosePopupCmd(),
-				m.saveProfileInfoCmd(),
-			)
+		if cmd, handled := m.tryHandleKeyPress(msg); handled {
+			return m, cmd
 		}
 	case tea.MouseReleaseMsg:
-		if !zone.Get(profileEditorCfg.windowID).InBounds(msg) {
-			return m, ClosePopupCmd()
-		}
-		if msg.Button != tea.MouseLeft {
-			return m, nil
-		}
-		if zone.Get(profileEditorCfg.nameID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(profileEditorCfg.nameIdx)
-		}
-		if zone.Get(profileEditorCfg.pwID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(profileEditorCfg.pwIdx)
-		}
-
-		if zone.Get(profileEditorCfg.autoconnLblID).InBounds(msg) {
-			if zone.Get(profileEditorCfg.autoconnBtnID).InBounds(msg) {
-				m.autoconnect.SetValue(!m.autoconnect.Value())
-			}
-			return m, m.focuses.SetFocusIdx(profileEditorCfg.autoconnIdx)
-		}
-		if zone.Get(profileEditorCfg.autoconnPriorityID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(profileEditorCfg.autoconnPriorityIdx)
+		if cmd, handled := m.tryHandleMouseRelease(msg); handled {
+			return m, cmd
 		}
 	}
 
@@ -213,6 +177,60 @@ func (m *ProfileEditorModel) Update(msg tea.Msg) (*ProfileEditorModel, tea.Cmd) 
 	cmds = append(cmds, cmd)
 
 	return m, tea.Batch(cmds...)
+}
+
+func (m *ProfileEditorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
+	switch {
+	case key.Matches(msg, m.keys.next):
+		return m.focuses.FocusCycleNextCmd(), true
+	case key.Matches(msg, m.keys.prev):
+		return m.focuses.FocusCyclePrevCmd(), true
+	case key.Matches(msg, m.keys.togglePWVisibility):
+		if m.password.EchoMode == textinput.EchoPassword {
+			m.password.EchoMode = textinput.EchoNormal
+		} else {
+			m.password.EchoMode = textinput.EchoPassword
+		}
+		return nil, true
+	case key.Matches(msg, m.keys.save):
+		if m.password.Err != nil {
+			return nil, true
+		}
+		return tea.Sequence(
+				ClosePopupCmd(),
+				m.saveProfileInfoCmd(),
+			),
+			true
+	}
+
+	return nil, false
+}
+
+func (m *ProfileEditorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
+	if !zone.Get(profileEditorCfg.windowID).InBounds(msg) {
+		return ClosePopupCmd(), true
+	}
+	if msg.Button != tea.MouseLeft {
+		return nil, true
+	}
+	if zone.Get(profileEditorCfg.nameID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(profileEditorCfg.nameIdx), true
+	}
+	if zone.Get(profileEditorCfg.pwID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(profileEditorCfg.pwIdx), true
+	}
+
+	if zone.Get(profileEditorCfg.autoconnLblID).InBounds(msg) {
+		if zone.Get(profileEditorCfg.autoconnBtnID).InBounds(msg) {
+			m.autoconnect.SetValue(!m.autoconnect.Value())
+		}
+		return m.focuses.SetFocusIdx(profileEditorCfg.autoconnIdx), true
+	}
+	if zone.Get(profileEditorCfg.autoconnPriorityID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(profileEditorCfg.autoconnPriorityIdx), true
+	}
+
+	return nil, false
 }
 
 func (m *ProfileEditorModel) View() string {

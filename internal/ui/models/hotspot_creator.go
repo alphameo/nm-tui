@@ -97,42 +97,12 @@ func (m *HotspotCreatorModel) Init() tea.Cmd {
 func (m *HotspotCreatorModel) Update(msg tea.Msg) (*HotspotCreatorModel, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		switch {
-		case key.Matches(msg, m.keys.next):
-			return m, m.focuses.FocusCycleNextCmd()
-		case key.Matches(msg, m.keys.prev):
-			return m, m.focuses.FocusCyclePrevCmd()
-		case key.Matches(msg, m.keys.togglePWVisibility):
-			if m.password.EchoMode == textinput.EchoPassword {
-				m.password.EchoMode = textinput.EchoNormal
-			} else {
-				m.password.EchoMode = textinput.EchoPassword
-			}
-			return m, nil
-		case key.Matches(msg, m.keys.create):
-			if m.password.Err != nil || m.ssid.Err != nil {
-				return m, nil
-			}
-			return m, tea.Sequence(
-				ClosePopupCmd(),
-				m.createHotspotProfileCmd(),
-			)
+		if cmd, handled := m.tryHandleKeyPress(msg); handled {
+			return m, cmd
 		}
 	case tea.MouseReleaseMsg:
-		if !zone.Get(hotspotCreatorCfg.windowID).InBounds(msg) {
-			return m, ClosePopupCmd()
-		}
-		if msg.Button != tea.MouseLeft {
-			return m, nil
-		}
-		if zone.Get(hotspotCreatorCfg.ssidID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(hotspotCreatorCfg.ssidIdx)
-		}
-		if zone.Get(hotspotCreatorCfg.nameID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(hotspotCreatorCfg.nameIdx)
-		}
-		if zone.Get(hotspotCreatorCfg.pwID).InBounds(msg) {
-			return m, m.focuses.SetFocusIdx(hotspotCreatorCfg.pwIdx)
+		if cmd, handled := m.tryHandleMouseRelease(msg); handled {
+			return m, cmd
 		}
 	}
 
@@ -149,6 +119,54 @@ func (m *HotspotCreatorModel) Update(msg tea.Msg) (*HotspotCreatorModel, tea.Cmd
 	cmds = append(cmds, cmd)
 
 	return m, tea.Batch(cmds...)
+}
+
+//nolint:dupl // Separate models: low coupling
+func (m *HotspotCreatorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
+	switch {
+	case key.Matches(msg, m.keys.next):
+		return m.focuses.FocusCycleNextCmd(), true
+	case key.Matches(msg, m.keys.prev):
+		return m.focuses.FocusCyclePrevCmd(), true
+	case key.Matches(msg, m.keys.togglePWVisibility):
+		if m.password.EchoMode == textinput.EchoPassword {
+			m.password.EchoMode = textinput.EchoNormal
+		} else {
+			m.password.EchoMode = textinput.EchoPassword
+		}
+		return nil, true
+	case key.Matches(msg, m.keys.create):
+		if m.password.Err != nil || m.ssid.Err != nil {
+			return nil, true
+		}
+		return tea.Sequence(
+				ClosePopupCmd(),
+				m.createHotspotProfileCmd(),
+			),
+			true
+	}
+
+	return nil, false
+}
+
+func (m *HotspotCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
+	if !zone.Get(hotspotCreatorCfg.windowID).InBounds(msg) {
+		return ClosePopupCmd(), true
+	}
+	if msg.Button != tea.MouseLeft {
+		return nil, true
+	}
+	if zone.Get(hotspotCreatorCfg.ssidID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(hotspotCreatorCfg.ssidIdx), true
+	}
+	if zone.Get(hotspotCreatorCfg.nameID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(hotspotCreatorCfg.nameIdx), true
+	}
+	if zone.Get(hotspotCreatorCfg.pwID).InBounds(msg) {
+		return m.focuses.SetFocusIdx(hotspotCreatorCfg.pwIdx), true
+	}
+
+	return nil, false
 }
 
 func (m *HotspotCreatorModel) View() string {

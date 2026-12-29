@@ -160,50 +160,12 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		switch {
-		case key.Matches(msg, m.keys.winNext):
-			return m, m.focuses.FocusCycleNextCmd()
-		case key.Matches(msg, m.keys.winPrev):
-			return m, m.focuses.FocusCyclePrevCmd()
-		case key.Matches(msg, m.keys.win1):
-			return m, m.focuses.SetFocusIdx(0)
-		case key.Matches(msg, m.keys.win2):
-			return m, m.focuses.SetFocusIdx(1)
-		case key.Matches(msg, m.keys.rescan):
-			if m.indicatorState != NetsDone {
-				return m, nil
-			}
-			return m, m.rescanNetsCmd()
-		case key.Matches(msg, m.keys.createProfile):
-			return m, OpenProfileCreatorCmd()
-		case key.Matches(msg, m.keys.createHotspot):
-			return m, OpenHotspotCreatorCmd()
-		case key.Matches(msg, m.keys.openCaptivePortal):
-			return m, func() tea.Msg {
-				err := m.portal.OpenCaptivePortal(context.Background())
-				if err != nil {
-					return NotifyCmd("Failed open captive portal")
-				}
-				return NotifyCmd("Opening captive portal")
-			}
-		case key.Matches(msg, m.keys.quickHotspot):
-			return m, m.quickHotspot()
+		if cmd, handled := m.tryHandleKeyPress(msg); handled {
+			return m, cmd
 		}
 	case tea.MouseReleaseMsg:
-		if msg.Button != tea.MouseLeft {
-			return m, nil
-		}
-		if zone.Get(networksCfg.availableNetsID).InBounds(msg) {
-			var cmd tea.Cmd
-			m.available, cmd = m.available.Update(msg)
-			focusCmd := m.focuses.SetFocusIdx(networksCfg.availableNetsIdx)
-			return m, tea.Batch(cmd, focusCmd)
-		}
-		if zone.Get(networksCfg.netProfilesID).InBounds(msg) {
-			var cmd tea.Cmd
-			m.profiles, cmd = m.profiles.Update(msg)
-			focusCmd := m.focuses.SetFocusIdx(networksCfg.netProfilesIdx)
-			return m, tea.Batch(cmd, focusCmd)
+		if cmd, handled := m.tryHandleMouseRelease(msg); handled {
+			return m, cmd
 		}
 	case RescanNetworksMsg:
 		return m, m.rescanNetsCmd()
@@ -228,6 +190,61 @@ func (m *NetworksModel) Update(msg tea.Msg) (*NetworksModel, tea.Cmd) {
 	}
 
 	return m, tea.Batch(cmds...)
+}
+
+func (m *NetworksModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
+	switch {
+	case key.Matches(msg, m.keys.winNext):
+		return m.focuses.FocusCycleNextCmd(), true
+	case key.Matches(msg, m.keys.winPrev):
+		return m.focuses.FocusCyclePrevCmd(), true
+	case key.Matches(msg, m.keys.win1):
+		return m.focuses.SetFocusIdx(0), true
+	case key.Matches(msg, m.keys.win2):
+		return m.focuses.SetFocusIdx(1), true
+	case key.Matches(msg, m.keys.rescan):
+		if m.indicatorState != NetsDone {
+			return nil, true
+		}
+		return m.rescanNetsCmd(), true
+	case key.Matches(msg, m.keys.createProfile):
+		return OpenProfileCreatorCmd(), true
+	case key.Matches(msg, m.keys.createHotspot):
+		return OpenHotspotCreatorCmd(), true
+	case key.Matches(msg, m.keys.openCaptivePortal):
+		return func() tea.Msg {
+				err := m.portal.OpenCaptivePortal(context.Background())
+				if err != nil {
+					return NotifyCmd("Failed open captive portal")
+				}
+				return NotifyCmd("Opening captive portal")
+			},
+			true
+	case key.Matches(msg, m.keys.quickHotspot):
+		return m.quickHotspot(), true
+	}
+
+	return nil, false
+}
+
+func (m *NetworksModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
+	if msg.Button != tea.MouseLeft {
+		return nil, true
+	}
+	if zone.Get(networksCfg.availableNetsID).InBounds(msg) {
+		var cmd tea.Cmd
+		m.available, cmd = m.available.Update(msg)
+		focusCmd := m.focuses.SetFocusIdx(networksCfg.availableNetsIdx)
+		return tea.Batch(cmd, focusCmd), true
+	}
+	if zone.Get(networksCfg.netProfilesID).InBounds(msg) {
+		var cmd tea.Cmd
+		m.profiles, cmd = m.profiles.Update(msg)
+		focusCmd := m.focuses.SetFocusIdx(networksCfg.netProfilesIdx)
+		return tea.Batch(cmd, focusCmd), true
+	}
+
+	return nil, false
 }
 
 func (m *NetworksModel) View() string {

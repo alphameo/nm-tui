@@ -186,56 +186,12 @@ func (m *SystemModel) Update(msg tea.Msg) (*SystemModel, tea.Cmd) {
 	case RescanSystemMsg:
 		return m, m.RescanCmd()
 	case tea.KeyPressMsg:
-		switch {
-		case key.Matches(msg, m.keys.next):
-			return m, m.focuses.FocusCycleNextCmd()
-		case key.Matches(msg, m.keys.prev):
-			return m, m.focuses.FocusCyclePrevCmd()
-		case key.Matches(msg, m.keys.rescan):
-			return m, m.RescanCmd()
-		}
-		if key.Matches(msg, m.wwan.Keys.Toggle) && m.wwan.Focused() {
-			return m, m.toggleWWAN()
-		}
-		if key.Matches(msg, m.wifi.Keys.Toggle) && m.wifi.Focused() {
-			return m, m.toggleWIFI()
-		}
-		if key.Matches(msg, m.networking.Keys.Toggle) && m.networking.Focused() {
-			return m, m.toggleNetworking()
+		if cmd, handled := m.tryHandleKeyPress(msg); handled {
+			return m, cmd
 		}
 	case tea.MouseReleaseMsg:
-		if msg.Button != tea.MouseLeft {
-			return m, nil
-		}
-		if zone.Get(systemCfg.netDevicesBtnID).InBounds(msg) {
-			// Forward before focusing so the table sees its pre-click focus state.
-			var cmd tea.Cmd
-			m.netDevices, cmd = m.netDevices.Update(msg)
-			focusCmd := m.focuses.SetFocusIdx(systemCfg.netDevicesIdx)
-			return m, tea.Batch(cmd, focusCmd)
-		}
-		var cmds []tea.Cmd
-		if zone.Get(systemCfg.wwanLblID).InBounds(msg) {
-			cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.wwanIdx))
-			if zone.Get(systemCfg.wwanBtnID).InBounds(msg) {
-				cmds = append(cmds, m.toggleWWAN())
-			}
-			return m, tea.Batch(cmds...)
-		}
-		if zone.Get(systemCfg.wifiLblID).InBounds(msg) {
-			cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.wifiIdx))
-			if zone.Get(systemCfg.wifiBtnID).InBounds(msg) {
-				cmds = append(cmds, m.toggleWIFI())
-			}
-			return m, tea.Batch(cmds...)
-		}
-
-		if zone.Get(systemCfg.networkingLblID).InBounds(msg) {
-			cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.networkingIdx))
-			if zone.Get(systemCfg.networkingBtnID).InBounds(msg) {
-				cmds = append(cmds, m.toggleNetworking())
-			}
-			return m, tea.Batch(cmds...)
+		if cmd, handled := m.tryHandleMouseRelease(msg); handled {
+			return m, cmd
 		}
 	}
 
@@ -260,6 +216,65 @@ func (m *SystemModel) Update(msg tea.Msg) (*SystemModel, tea.Cmd) {
 	cmds = append(cmds, cmd)
 
 	return m, tea.Batch(cmds...)
+}
+
+func (m *SystemModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
+	switch {
+	case key.Matches(msg, m.keys.next):
+		return m.focuses.FocusCycleNextCmd(), true
+	case key.Matches(msg, m.keys.prev):
+		return m.focuses.FocusCyclePrevCmd(), true
+	case key.Matches(msg, m.keys.rescan):
+		return m.RescanCmd(), true
+	}
+	if key.Matches(msg, m.wwan.Keys.Toggle) && m.wwan.Focused() {
+		return m.toggleWWAN(), true
+	}
+	if key.Matches(msg, m.wifi.Keys.Toggle) && m.wifi.Focused() {
+		return m.toggleWIFI(), true
+	}
+	if key.Matches(msg, m.networking.Keys.Toggle) && m.networking.Focused() {
+		return m.toggleNetworking(), true
+	}
+
+	return nil, false
+}
+
+func (m *SystemModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (tea.Cmd, bool) {
+	if msg.Button != tea.MouseLeft {
+		return nil, true
+	}
+	if zone.Get(systemCfg.netDevicesBtnID).InBounds(msg) {
+		var cmd tea.Cmd
+		m.netDevices, cmd = m.netDevices.Update(msg)
+		focusCmd := m.focuses.SetFocusIdx(systemCfg.netDevicesIdx)
+		return tea.Batch(cmd, focusCmd), true
+	}
+	var cmds []tea.Cmd
+	if zone.Get(systemCfg.wwanLblID).InBounds(msg) {
+		cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.wwanIdx))
+		if zone.Get(systemCfg.wwanBtnID).InBounds(msg) {
+			cmds = append(cmds, m.toggleWWAN())
+		}
+		return tea.Batch(cmds...), true
+	}
+	if zone.Get(systemCfg.wifiLblID).InBounds(msg) {
+		cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.wifiIdx))
+		if zone.Get(systemCfg.wifiBtnID).InBounds(msg) {
+			cmds = append(cmds, m.toggleWIFI())
+		}
+		return tea.Batch(cmds...), true
+	}
+
+	if zone.Get(systemCfg.networkingLblID).InBounds(msg) {
+		cmds = append(cmds, m.focuses.SetFocusIdx(systemCfg.networkingIdx))
+		if zone.Get(systemCfg.networkingBtnID).InBounds(msg) {
+			cmds = append(cmds, m.toggleNetworking())
+		}
+		return tea.Batch(cmds...), true
+	}
+
+	return nil, false
 }
 
 func (m *SystemModel) View() string {
