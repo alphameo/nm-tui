@@ -5,9 +5,10 @@ import (
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/domain"
-	"github.com/alphameo/nm-tui/internal/ui/styles"
-	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
+
+	"github.com/alphameo/lazynet/internal/domain"
+	"github.com/alphameo/lazynet/internal/ui/styles"
+	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 )
 
 type networkDevicesConfig struct {

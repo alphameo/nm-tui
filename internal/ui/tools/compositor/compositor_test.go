@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
+	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 )
 
 func TestCompose(t *testing.T) {

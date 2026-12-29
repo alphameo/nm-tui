@@ -4,7 +4,8 @@ import (
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
-	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
+
+	"github.com/alphameo/lazynet/internal/ui/models/toggle"
 )
 
 var (

@@ -3,7 +3,7 @@ package config_test
 import (
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/config"
+	"github.com/alphameo/lazynet/internal/config"
 )
 
 func TestDefaultConfig(t *testing.T) {

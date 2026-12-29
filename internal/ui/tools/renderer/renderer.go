@@ -6,7 +6,8 @@ import (
 	"image/color"
 
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
+
+	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 )
 
 func RenderWithTitleAndKeybind(view, title, keybind string, style lipgloss.Style, titleColor color.Color) string {

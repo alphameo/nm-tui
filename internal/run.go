@@ -10,16 +10,17 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/alphameo/nm-tui/internal/config"
-	"github.com/alphameo/nm-tui/internal/infra/nm"
-	"github.com/alphameo/nm-tui/internal/infra/portal"
-	"github.com/alphameo/nm-tui/internal/logging"
-	"github.com/alphameo/nm-tui/internal/ui/models"
+
+	"github.com/alphameo/lazynet/internal/config"
+	"github.com/alphameo/lazynet/internal/infra/nm"
+	"github.com/alphameo/lazynet/internal/infra/portal"
+	"github.com/alphameo/lazynet/internal/logging"
+	"github.com/alphameo/lazynet/internal/ui/models"
 )
 
 func Run(version string) {
 	if len(os.Args) > 1 && os.Args[1] == "--version" {
-		fmt.Fprintf(os.Stdout, "nm-tui %s\n", version)
+		fmt.Fprintf(os.Stdout, "%s %s\n", config.AppName, version)
 		os.Exit(0)
 	}
 

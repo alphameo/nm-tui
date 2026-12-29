@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/lazynet/internal/infra"
 )
 
 func TestExtractStderr(t *testing.T) {

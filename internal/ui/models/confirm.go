@@ -5,8 +5,9 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/ui/styles"
 	zone "github.com/lrstanley/bubblezone/v2"
+
+	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type confirmConfig struct {

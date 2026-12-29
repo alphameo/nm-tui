@@ -7,8 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/config"
 	"github.com/calico32/kdl-go"
+
+	"github.com/alphameo/lazynet/internal/config"
 )
 
 func readTestdata(t *testing.T, name string) string {

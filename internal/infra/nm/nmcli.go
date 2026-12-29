@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/alphameo/nm-tui/internal/domain"
-	"github.com/alphameo/nm-tui/internal/infra"
+	"github.com/alphameo/lazynet/internal/domain"
+	"github.com/alphameo/lazynet/internal/infra"
 )
 
 type CLI struct{}

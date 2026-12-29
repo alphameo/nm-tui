@@ -12,9 +12,10 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/config"
-	"github.com/alphameo/nm-tui/internal/ui/models/tabview"
-	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
+
+	"github.com/alphameo/lazynet/internal/config"
+	"github.com/alphameo/lazynet/internal/ui/models/tabview"
+	"github.com/alphameo/lazynet/internal/ui/models/toggle"
 )
 
 var (

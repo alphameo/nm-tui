@@ -3,7 +3,7 @@ package models
 import (
 	"context"
 
-	"github.com/alphameo/nm-tui/internal/domain"
+	"github.com/alphameo/lazynet/internal/domain"
 )
 
 type SystemManager interface {

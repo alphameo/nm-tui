@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/alphameo/nm-tui/internal/domain"
+	"github.com/alphameo/lazynet/internal/domain"
 )
 
 // Opener opens captive portal login pages using the default browser.

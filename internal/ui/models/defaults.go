@@ -8,8 +8,9 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/ui/models/toggle"
-	"github.com/alphameo/nm-tui/internal/ui/styles"
+
+	"github.com/alphameo/lazynet/internal/ui/models/toggle"
+	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 func newDefaultInput() textinput.Model {

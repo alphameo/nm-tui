@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/config"
+	"github.com/alphameo/lazynet/internal/config"
 )
 
 func TestDefaultKeys(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alphameo/nm-tui/internal/config"
+	"github.com/alphameo/lazynet/internal/config"
 )
 
 // assertNoNilFields recursively verifies that every pointer, slice, map, and

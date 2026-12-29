@@ -8,11 +8,12 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/alphameo/nm-tui/internal/ui/models/focus"
-	"github.com/alphameo/nm-tui/internal/ui/styles"
-	"github.com/alphameo/nm-tui/internal/ui/tools/compositor"
-	"github.com/alphameo/nm-tui/internal/ui/tools/renderer"
 	zone "github.com/lrstanley/bubblezone/v2"
+
+	"github.com/alphameo/lazynet/internal/ui/models/focus"
+	"github.com/alphameo/lazynet/internal/ui/styles"
+	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
+	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
 
 type connectorConfig struct {
