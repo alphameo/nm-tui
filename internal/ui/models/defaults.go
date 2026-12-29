@@ -54,6 +54,13 @@ func newDefaultToggle() toggle.Model {
 	return t
 }
 
+func newDefaultPasswordVisibility() toggle.Model {
+	t := toggle.New()
+	t.Styles = styles.ToggleStyles
+	t.Symbols = styles.SymbolsPasswordVisibility
+	return t
+}
+
 func newDefaultSpinner() spinner.Model {
 	s := spinner.New()
 	s.Style = styles.DefaultStyle
