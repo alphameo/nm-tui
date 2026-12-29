@@ -18,7 +18,7 @@ type DeviceMiddleware struct {
 	device models.SystemManager
 }
 
-// NewDevice returns a *DeviceMiddleware wrapping the given manager.
+// NewDevice returns a [*DeviceMiddleware] wrapping the given manager.
 func NewDevice(logger *slog.Logger, device models.SystemManager) *DeviceMiddleware {
 	return &DeviceMiddleware{
 		logger: logger, prefix: "device",

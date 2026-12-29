@@ -13,7 +13,7 @@ func TestInnerSize(t *testing.T) {
 
 	style := lipgloss.NewStyle().
 		Border(lipgloss.NormalBorder(), true, true, true, true).
-		Padding(1, 2, 3, 4) // top, right, bottom, left
+		Padding(1, 2, 3, 4)
 
 	w, h := innerSize(style, 40, 20)
 	if w != 32 || h != 14 {

@@ -148,7 +148,6 @@ func (m *AvailableNetworksModel) Resize(width, height int) {
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)
 
-	// NOTE: from padding
 	tablePaddingOffset := len(m.table.Columns()) * 2
 
 	secColWidth := int(float32(width) * availableNetworksCfg.securityWidthProportion)

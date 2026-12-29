@@ -106,7 +106,6 @@ func (m *NetworkDevicesModel) Resize(width, height int) {
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)
 
-	// NOTE: from padding
 	tablePaddingOffset := len(m.table.Columns()) * 2
 
 	deviceColWidth := int(float32(width) * networkDevicesCfg.deviceWidthProportion)

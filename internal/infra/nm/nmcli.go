@@ -25,7 +25,7 @@ const CommandName = "nmcli"
 const (
 	KeyMgmgtNone  string = "none"
 	KeyMgmtWpaPsk string = "wpa-psk"
-	// Add sae if errors.
+	// NOTE: Add sae if errors.
 )
 
 // run executes nmcli with the given args and returns its stdout. On failure
@@ -278,7 +278,8 @@ func (n *CLI) ConnectToNetwork(ctx context.Context, ssid, password string) error
 	return err
 }
 
-// TryActivateNetwork connects to the network by SSID. Uses credentials from the corresponding profile if
+// TryActivateNetwork connects to the network by SSID.
+// Uses credentials from the corresponding profile if
 // corresponding profile exists, or cretes profile if does not.
 func (n *CLI) TryActivateNetwork(ctx context.Context, ssid string) error {
 	args := []string{
@@ -289,15 +290,15 @@ func (n *CLI) TryActivateNetwork(ctx context.Context, ssid string) error {
 }
 
 // ActivateProfile activates network profile with given name: connects to network or enables hotspot.
-// name can be ID or UUID.
+// id can be ID or UUID.
 func (n *CLI) ActivateProfile(ctx context.Context, id string) error {
 	args := []string{"connection", "up", id}
 	_, err := n.run(ctx, domain.ErrActivateProfile, args...)
 	return err
 }
 
-// DeactivateProfile deactivates network profile with given name: disconnects to network or disnables hotspot.
-// name can be ID or UUID.
+// DeactivateProfile deactivates network profile with given name:
+// disconnects to network or disnables hotspot. id can be ID or UUID.
 func (n *CLI) DeactivateProfile(ctx context.Context, id string) error {
 	args := []string{"connection", "down", id}
 	_, err := n.run(ctx, domain.ErrDeactivateProfile, args...)
@@ -315,7 +316,7 @@ func (n *CLI) ListProfileNames(ctx context.Context) ([]string, error) {
 }
 
 // GetProfilePassword gives password of saved network profile with given name.
-// name can be ID or UUID.
+// id can be ID or UUID.
 func (n *CLI) GetProfilePassword(ctx context.Context, id string) (string, error) {
 	args := []string{
 		"-s", "-m", "tabular",
@@ -473,7 +474,7 @@ func setFetchResult[T any](mu *sync.Mutex, errs *[]error, dst *T, value T, err e
 }
 
 // GetProfile gives information about saved network with given name.
-// name can be ID or UUID.
+// id can be ID or UUID.
 //
 //nolint:funlen // close undevidable operations
 func (n *CLI) GetProfile(ctx context.Context, id string) (domain.NetworkProfile, error) {
@@ -555,7 +556,7 @@ func (n *CLI) GetProfile(ctx context.Context, id string) (domain.NetworkProfile,
 }
 
 // UpdateProfile updates information about wifi-network with given name.
-// name can be ID or UUID.
+// id can be ID or UUID.
 func (n *CLI) UpdateProfile(ctx context.Context, id string, info domain.UpdateNetworkProfile) error {
 	var keyMgmgt string
 	if len(info.Password) == 0 {
@@ -582,7 +583,7 @@ func (n *CLI) UpdateProfile(ctx context.Context, id string, info domain.UpdateNe
 }
 
 // DeleteProfile removes network profile with given name from saved connections.
-// name can be ID or UUID.
+// id can be ID or UUID.
 func (n *CLI) DeleteProfile(ctx context.Context, id string) error {
 	args := []string{"connection", "delete", id}
 	_, err := n.run(ctx, domain.ErrDeleteProfile, args...)

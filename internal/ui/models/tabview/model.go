@@ -12,7 +12,7 @@ import (
 
 // TabOps is a set of operations bound to a concrete tab content. Erasing the
 // concrete type at the tabview boundary lets tabview hold heterogeneous tabs
-// while each tab's Update still returns its exact type.
+// while each tab's [tabModel.Update] still returns its exact type.
 type TabOps struct {
 	init    func() tea.Cmd
 	update  func(msg tea.Msg) tea.Cmd
@@ -25,8 +25,8 @@ type TabOps struct {
 }
 
 // tabModel describes the operations a tab content must provide to be bound
-// into a tabview. It is used only as a compile-time bound by Bind, which routes
-// Update (returning the exact concrete type T) through a closure.
+// into a tabview. It is used only as a compile-time bound by [Bind], which routes
+// [tabModel.Update] (returning the exact concrete type T) through a closure.
 type tabModel[T any] interface {
 	Init() tea.Cmd
 	Update(msg tea.Msg) (T, tea.Cmd)
@@ -38,8 +38,8 @@ type tabModel[T any] interface {
 	Blur()
 }
 
-// Bind binds a concrete tab content model into a TabOps. Update is dispatched
-// through the content's Update, which returns the exact concrete type T.
+// Bind binds a concrete tab content model into a TabOps. [TabOps.update] is dispatched
+// through the content's [tabModel.Update], which returns the exact concrete type T.
 func Bind[T tabModel[T]](m *T) TabOps {
 	return TabOps{
 		init: (*m).Init,

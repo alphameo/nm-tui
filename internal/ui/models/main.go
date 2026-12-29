@@ -452,10 +452,10 @@ func (m *MainModel) shortHelpView() string {
 	return m.help.ShortViewFor(m.activeBindingsShort())
 }
 
-// NilMsg is a fictive struct, which used to send as tea.Msg instead of nil to trigger main window re-render.
+// NilMsg is a fictive struct, which used to send as [tea.Msg] instead of nil to trigger main window re-render.
 type NilMsg struct{}
 
-// NilCmd is a function, which returns fictive Msg to trigger Model Update.
+// NilCmd is a function, which returns fictive [tea.Msg] to trigger Model [MainModel.Update].
 func NilCmd() tea.Cmd {
 	return func() tea.Msg {
 		return NilMsg{}

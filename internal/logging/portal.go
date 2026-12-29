@@ -8,8 +8,8 @@ import (
 )
 
 // PortalMiddleware implements [models.CaptivePortalOpener] by delegating to the
-// wrapped implementation. Successes are logged at Debug level, failures at
-// Error level along with the exit code of the failed command when the error
+// wrapped implementation. Successes are logged at [slog.LevelDebug] level, failures at
+// [slog.LevelError] level along with the exit code of the failed command when the error
 // is an [*exec.ExitError].
 type PortalMiddleware struct {
 	middleware
