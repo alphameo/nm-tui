@@ -107,7 +107,6 @@ type SystemModel struct {
 
 func NewSystemModel(
 	networkDevices *NetworkDevicesModel,
-	keys systemKeyMap,
 	sysManager SystemManager,
 ) *SystemModel {
 	wwan := newDefaultToggle()
@@ -132,7 +131,7 @@ func NewSystemModel(
 
 		ControlsStyle: lipgloss.NewStyle().Margin(1, 0),
 		sysMngr:       sysManager,
-		keys:          keys,
+		keys:          keyMap.system,
 		Style:         lipgloss.NewStyle(),
 	}
 

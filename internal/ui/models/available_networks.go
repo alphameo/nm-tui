@@ -83,10 +83,7 @@ type AvailableNetworksModel struct {
 	bluredStyle  lipgloss.Style
 }
 
-func NewAvailableNetworksModel(
-	keys availableNetworksKeyMap,
-	networksManager NetworksManager,
-) *AvailableNetworksModel {
+func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetworksModel {
 	cols := make([]table.Column, 8)
 	cols[availableNetworksCfg.stateColIdx] = table.Column{
 		Title: availableNetworksCfg.stateColTitle,
@@ -131,7 +128,7 @@ func NewAvailableNetworksModel(
 		focusedTableStyles: table.DefaultStyles(),
 		bluredTableStyles:  table.DefaultStyles(),
 
-		keys:         keys,
+		keys:         keyMap.availableNetworks,
 		netMngr:      networksManager,
 		focusedStyle: lipgloss.NewStyle(),
 		bluredStyle:  lipgloss.NewStyle(),

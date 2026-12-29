@@ -62,7 +62,7 @@ type NetworkDevicesModel struct {
 	bluredStyle  lipgloss.Style
 }
 
-func NewNetworkDevicesModel(keys networkDevicesKeyMap, sysMngr SystemManager) *NetworkDevicesModel {
+func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 	cols := make([]table.Column, 4)
 	cols[networkDevicesCfg.deviceColIdx] = table.Column{
 		Title: networkDevicesCfg.deviceColTitle,
@@ -91,7 +91,7 @@ func NewNetworkDevicesModel(keys networkDevicesKeyMap, sysMngr SystemManager) *N
 		bluredTableStyles:  table.DefaultStyles(),
 
 		sysMngr:      sysMngr,
-		keys:         keys,
+		keys:         keyMap.networkDevices,
 		focusedStyle: lipgloss.NewStyle(),
 		bluredStyle:  lipgloss.NewStyle(),
 	}

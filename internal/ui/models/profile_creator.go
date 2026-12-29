@@ -46,16 +46,15 @@ var profileCreatorCfg = profileCreatorConfig{
 }
 
 type profileCreatorKeyMap struct {
-	togglePWVisibility key.Binding
-	prev               key.Binding
-	next               key.Binding
-	create             key.Binding
+	prev   key.Binding
+	next   key.Binding
+	create key.Binding
 }
 
 type ProfileCreatorModel struct {
 	ssid     textinput.Model
 	name     textinput.Model
-	password textinput.Model
+	password PasswordModel
 	hidden   toggle.Model
 
 	focuses focus.Group
@@ -66,14 +65,14 @@ type ProfileCreatorModel struct {
 	Style   lipgloss.Style
 }
 
-func NewProfileCreatorModel(keys profileCreatorKeyMap, networksManager NetworksManager) *ProfileCreatorModel {
+func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorModel {
 	model := &ProfileCreatorModel{
 		ssid:     newDefaultSSIDInput(),
 		name:     newDefaultNameInput(),
-		password: newDefaultPasswordInput(),
+		password: newDefaultPassword(),
 		hidden:   newDefaultToggle(),
 
-		keys: keys,
+		keys: keyMap.profileCreator,
 
 		netMngr: networksManager,
 		Style:   lipgloss.NewStyle(),
@@ -141,20 +140,12 @@ func (m *ProfileCreatorModel) Update(msg tea.Msg) (*ProfileCreatorModel, tea.Cmd
 	return m, tea.Batch(cmds...)
 }
 
-//nolint:dupl // Separate models: low coupling
 func (m *ProfileCreatorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	switch {
 	case key.Matches(msg, m.keys.next):
 		return m.focuses.FocusCycleNextCmd(), true
 	case key.Matches(msg, m.keys.prev):
 		return m.focuses.FocusCyclePrevCmd(), true
-	case key.Matches(msg, m.keys.togglePWVisibility):
-		if m.password.EchoMode == textinput.EchoPassword {
-			m.password.EchoMode = textinput.EchoNormal
-		} else {
-			m.password.EchoMode = textinput.EchoPassword
-		}
-		return nil, true
 	case key.Matches(msg, m.keys.create):
 		if m.password.Err != nil || m.ssid.Err != nil {
 			return nil, true
@@ -183,7 +174,9 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 		return m.focuses.SetFocusIdx(profileCreatorCfg.nameIdx), true
 	}
 	if zone.Get(profileCreatorCfg.pwID).InBounds(msg) {
-		return m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx), true
+		var cmd tea.Cmd
+		m.password, cmd = m.password.Update(msg)
+		return tea.Batch(cmd, m.focuses.SetFocusIdx(profileCreatorCfg.pwIdx)), true
 	}
 
 	if zone.Get(profileCreatorCfg.hiddenLblID).InBounds(msg) {
@@ -197,7 +190,12 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 }
 
 func (m *ProfileCreatorModel) View() string {
-	ssid := styles.ViewInputWithValidation(&m.ssid)
+	ssid := m.ssid.View()
+	ssid = styles.ViewInputWithValidation(
+		ssid,
+		m.ssid.Focused(),
+		m.ssid.Err,
+	)
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
@@ -205,24 +203,26 @@ func (m *ProfileCreatorModel) View() string {
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileCreatorCfg.nameID, name)
 
-	password := styles.ViewInputWithValidation(&m.password)
+	password := m.password.View()
+	password = styles.ViewInputWithValidation(
+		password,
+		m.password.Focused(),
+		m.password.Err,
+	)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(profileCreatorCfg.pwID, password)
 
 	hidden := m.hidden.View()
 	hidden = zone.Mark(profileCreatorCfg.hiddenBtnID, hidden)
-	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden ", hidden)
+	hidden = lipgloss.JoinHorizontal(lipgloss.Center, "Hidden   ", hidden)
 	hidden = zone.Mark(profileCreatorCfg.hiddenLblID, hidden)
-
-	fields := make([]string, 4)
-	fields[profileCreatorCfg.ssidIdx] = ssid
-	fields[profileCreatorCfg.nameIdx] = name
-	fields[profileCreatorCfg.pwIdx] = password
-	fields[profileCreatorCfg.hiddenIdx] = hidden
 
 	view := lipgloss.JoinVertical(
 		lipgloss.Left,
-		fields...,
+		ssid,
+		name,
+		password,
+		hidden,
 	)
 
 	view = m.Style.Render(view)

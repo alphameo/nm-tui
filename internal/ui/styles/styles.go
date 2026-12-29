@@ -152,8 +152,8 @@ func inputStyles() textinput.Styles {
 
 func toggleStyles() toggle.Styles {
 	return toggle.Styles{
-		Focused: AccentStyle.Margin(0, 1),
-		Blured:  DefaultStyle.Margin(0, 1),
+		Focused: AccentStyle,
+		Blured:  DefaultStyle,
 	}
 }
 
@@ -189,6 +189,8 @@ func initIcons(icons config.IconConfig) error {
 	InputCursor = cursor
 
 	SymbolsToggle = toggle.Symbols{Activated: *icons.ToggleOn, Deactivated: *icons.ToggleOff}
+	SymbolPasswordVisibile = *icons.PasswordVisible
+	SymbolPasswordInvisibile = *icons.PasswordInvisible
 	SymbolPwHiddenChar = []rune(*icons.PwHiddenChar)[0]
 	SymbolError = *icons.Error
 	SymbolCheck = *icons.Check

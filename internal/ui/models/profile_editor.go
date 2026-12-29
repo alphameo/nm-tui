@@ -48,10 +48,9 @@ var profileEditorCfg = profileEditorConfig{
 }
 
 type profileEditorKeyMap struct {
-	togglePWVisibility key.Binding
-	prev               key.Binding
-	next               key.Binding
-	save               key.Binding
+	prev key.Binding
+	next key.Binding
+	save key.Binding
 }
 
 type ProfileEditorModel struct {
@@ -64,7 +63,7 @@ type ProfileEditorModel struct {
 	name    textinput.Model
 	nameBak string
 
-	password         textinput.Model
+	password         PasswordModel
 	autoconnect      toggle.Model
 	autoconnPriority textinput.Model
 
@@ -76,7 +75,7 @@ type ProfileEditorModel struct {
 	Style   lipgloss.Style
 }
 
-func NewProfileEditorModel(keys profileEditorKeyMap, networksManager NetworksManager) *ProfileEditorModel {
+func NewProfileEditorModel(networksManager NetworksManager) *ProfileEditorModel {
 	autoconnPrior := newDefaultInput()
 	autoconnPrior.SetWidth(4)
 	autoconnPrior.Validate = autoconnectPriorityValidator
@@ -88,11 +87,11 @@ func NewProfileEditorModel(keys profileEditorKeyMap, networksManager NetworksMan
 		hidden:           false,
 		mode:             "",
 		name:             newDefaultNameInput(),
-		password:         newDefaultPasswordInput(),
+		password:         newDefaultPassword(),
 		autoconnect:      newDefaultToggle(),
 		autoconnPriority: autoconnPrior,
 
-		keys:    keys,
+		keys:    keyMap.profileEditor,
 		netMngr: networksManager,
 		Style:   lipgloss.NewStyle(),
 	}
@@ -131,7 +130,6 @@ func (m *ProfileEditorModel) setNewProfile(name string) tea.Cmd {
 	m.nameBak = info.Name
 
 	m.password.Reset()
-	m.password.EchoMode = textinput.EchoPassword
 	m.password.SetValue(info.Password)
 	m.password.Blur()
 
@@ -186,13 +184,6 @@ func (m *ProfileEditorModel) tryHandleKeyPress(msg tea.KeyPressMsg) (tea.Cmd, bo
 		return m.focuses.FocusCycleNextCmd(), true
 	case key.Matches(msg, m.keys.prev):
 		return m.focuses.FocusCyclePrevCmd(), true
-	case key.Matches(msg, m.keys.togglePWVisibility):
-		if m.password.EchoMode == textinput.EchoPassword {
-			m.password.EchoMode = textinput.EchoNormal
-		} else {
-			m.password.EchoMode = textinput.EchoPassword
-		}
-		return nil, true
 	case key.Matches(msg, m.keys.save):
 		if m.password.Err != nil {
 			return nil, true
@@ -218,7 +209,9 @@ func (m *ProfileEditorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (tea
 		return m.focuses.SetFocusIdx(profileEditorCfg.nameIdx), true
 	}
 	if zone.Get(profileEditorCfg.pwID).InBounds(msg) {
-		return m.focuses.SetFocusIdx(profileEditorCfg.pwIdx), true
+		var cmd tea.Cmd
+		m.password, cmd = m.password.Update(msg)
+		return tea.Batch(cmd, m.focuses.SetFocusIdx(profileEditorCfg.pwIdx)), true
 	}
 
 	if zone.Get(profileEditorCfg.autoconnLblID).InBounds(msg) {
@@ -249,7 +242,12 @@ func (m *ProfileEditorModel) View() string {
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileEditorCfg.nameID, name)
 
-	password := styles.ViewInputWithValidation(&m.password)
+	password := m.password.View()
+	password = styles.ViewInputWithValidation(
+		password,
+		m.password.Focused(),
+		m.password.Err,
+	)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(profileEditorCfg.pwID, password)
 
@@ -261,7 +259,12 @@ func (m *ProfileEditorModel) View() string {
 	autoconn = lipgloss.JoinHorizontal(lipgloss.Center, "Autoconnect  ", autoconn)
 	autoconn = zone.Mark(profileEditorCfg.autoconnLblID, autoconn)
 
-	autoconnPrior := styles.ViewInputWithValidation(&m.autoconnPriority)
+	autoconnPrior := m.autoconnPriority.View()
+	autoconnPrior = styles.ViewInputWithValidation(
+		autoconnPrior,
+		m.autoconnPriority.Focused(),
+		m.autoconnPriority.Err,
+	)
 	autoconnPrior = lipgloss.JoinHorizontal(lipgloss.Center, "  - priority ", autoconnPrior)
 	autoconnPrior = zone.Mark(profileEditorCfg.autoconnPriorityID, autoconnPrior)
 

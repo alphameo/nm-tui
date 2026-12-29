@@ -95,7 +95,6 @@ type NetworksModel struct {
 func NewNetworksModel(
 	availableNets *AvailableNetworksModel,
 	netProfiles *NetworkProfilesModel,
-	keys networksKeyMap,
 	networksManager NetworksManager,
 	portalOpener CaptivePortalOpener,
 ) *NetworksModel {
@@ -109,7 +108,7 @@ func NewNetworksModel(
 
 		netMngr: networksManager,
 		portal:  portalOpener,
-		keys:    keys,
+		keys:    keyMap.networks,
 		Style:   lipgloss.NewStyle(),
 	}
 

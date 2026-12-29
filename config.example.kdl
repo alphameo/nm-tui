@@ -50,6 +50,8 @@ icons {
 
     toggle_off "[ ]"              // default for nerd: " "
     toggle_on "[x]"               // default for nerd: " "
+    password_visible "<o>"        // default for nerd: "󰈈 "
+    password_visible "</>"        // default for nerd: "󰈉 "
     password_hidden_character "*" // default for nerd: "•", limited to 1 character
     error "!"                     // default for nerd: "✗"
     check "v"                     // default for nerd: " "
