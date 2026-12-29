@@ -152,8 +152,8 @@ func inputStyles() textinput.Styles {
 
 func toggleStyles() toggle.Styles {
 	return toggle.Styles{
-		Focused: AccentStyle.Margin(0, 1),
-		Blured:  DefaultStyle.Margin(0, 1),
+		Focused: AccentStyle,
+		Blured:  DefaultStyle,
 	}
 }
 

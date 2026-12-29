@@ -48,6 +48,8 @@ func newDefaultPasswordInput() textinput.Model {
 func newDefaultToggle() toggle.Model {
 	t := toggle.New()
 	t.Styles = styles.ToggleStyles
+	t.Styles.Focused = t.Styles.Focused.Margin(0, 1)
+	t.Styles.Blured = t.Styles.Blured.Margin(0, 1)
 	t.Symbols = styles.SymbolsToggle
 	return t
 }
