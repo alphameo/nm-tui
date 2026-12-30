@@ -93,7 +93,7 @@ func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 		sysMngr: sysMngr,
 		keys:    keyMap.networkDevices,
 
-		FocusedStyle: theme.BorderedFocusedStyle,
+		FocusedStyle: theme.BorderedAccentStyle,
 		BluredStyle:  theme.BorderedStyle,
 		TitleStyle:   theme.AccentStyle,
 	}

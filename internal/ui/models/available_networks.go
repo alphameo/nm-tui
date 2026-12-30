@@ -133,7 +133,7 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 
 		keys:         keyMap.availableNetworks,
 		netMngr:      networksManager,
-		FocusedStyle: theme.BorderedFocusedStyle,
+		FocusedStyle: theme.BorderedAccentStyle,
 		BluredStyle:  theme.BorderedStyle,
 
 		TitleColor: theme.AccentColor,

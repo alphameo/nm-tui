@@ -13,7 +13,7 @@ func (s Styles) ViewBorderedFocusable(component focusable) string {
 	view := component.View()
 	var style lipgloss.Style
 	if component.Focused() {
-		style = s.BorderedFocusedStyle
+		style = s.BorderedAccentStyle
 	} else {
 		style = s.BorderedStyle
 	}
@@ -25,7 +25,7 @@ func (s Styles) ViewBorderedFocusable(component focusable) string {
 func (s Styles) ViewInputWithValidation(view string, focused bool, err error) string {
 	var style lipgloss.Style
 	if focused {
-		style = s.BorderedFocusedStyle
+		style = s.BorderedAccentStyle
 	} else {
 		style = s.BorderedStyle
 	}

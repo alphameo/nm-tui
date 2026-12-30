@@ -100,7 +100,7 @@ func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesMo
 
 		keys:         keyMap.networkProfiles,
 		netMngr:      networksManager,
-		FocusedStyle: theme.BorderedFocusedStyle,
+		FocusedStyle: theme.BorderedAccentStyle,
 		BluredStyle:  theme.BorderedStyle,
 
 		TitleColor: theme.AccentColor,

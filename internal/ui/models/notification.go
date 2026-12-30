@@ -17,7 +17,7 @@ type Notification struct {
 
 func NewNotification(closeTime time.Duration) Notification {
 	n := Notification{
-		style:     theme.NotifBorderedStyle,
+		style:     theme.NotificationStyle,
 		closeTime: closeTime,
 	}
 	return n

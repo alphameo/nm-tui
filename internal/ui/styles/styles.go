@@ -29,13 +29,13 @@ type Styles struct {
 	MutedStyle   lipgloss.Style
 	BoldStyle    lipgloss.Style
 
-	Border               lipgloss.Border
-	BorderedStyle        lipgloss.Style
-	BorderedFocusedStyle lipgloss.Style
+	Border              lipgloss.Border
+	BorderedStyle       lipgloss.Style
+	BorderedAccentStyle lipgloss.Style
 
 	OverlayStyle lipgloss.Style
 
-	NotifBorderedStyle lipgloss.Style
+	NotificationStyle lipgloss.Style
 
 	TableStyles     table.Styles
 	DataTableStyles table.Styles
@@ -78,7 +78,7 @@ func (s *Styles) updateColorscheme() {
 
 	s.BorderedStyle = s.DefaultStyle.Border(s.Border).
 		BorderForeground(s.TextColor).BorderBackground(s.BgColor)
-	s.BorderedFocusedStyle = s.BorderedStyle.BorderForeground(s.AccentColor)
+	s.BorderedAccentStyle = s.BorderedStyle.BorderForeground(s.AccentColor)
 
 	s.TableStyles = s.tableStyles()
 	s.DataTableStyles = s.dataTableStyles()
@@ -100,7 +100,7 @@ func (s *Styles) updateColorscheme() {
 		BorderBackground(s.BgColor).
 		AlignHorizontal(lipgloss.Left)
 
-	s.NotifBorderedStyle = s.OverlayStyle.BorderForeground(s.NotifColor)
+	s.NotificationStyle = s.OverlayStyle.BorderForeground(s.NotifColor)
 
 	s.Icons.ColoredError = s.DefaultStyle.Foreground(s.ErrorColor).Render(s.Icons.Error)
 }
