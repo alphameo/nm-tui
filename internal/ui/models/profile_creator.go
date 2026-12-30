@@ -202,7 +202,8 @@ func (m *ProfileCreatorModel) View() string {
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
-	name := viewBorderedFocusable(&m.name)
+	name := m.name.View()
+	name = viewBorderedFocusable(name, m.name.Focused())
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileCreatorCfg.nameID, name)
 

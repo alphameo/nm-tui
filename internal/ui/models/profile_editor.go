@@ -241,7 +241,8 @@ func (m *ProfileEditorModel) View() string {
 	uuid := m.uuid
 	uuid = lipgloss.JoinHorizontal(lipgloss.Center, "UUID     ", uuid)
 
-	name := viewBorderedFocusable(&m.name)
+	name := m.name.View()
+	name = viewBorderedFocusable(name, m.name.Focused())
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileEditorCfg.nameID, name)
 

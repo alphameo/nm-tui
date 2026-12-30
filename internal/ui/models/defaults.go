@@ -119,15 +119,9 @@ func resizeViewport(v *viewport.Model, width, height int) {
 	v.SetHeight(h)
 }
 
-type focusable interface {
-	View() string
-	Focused() bool
-}
-
-func viewBorderedFocusable(component focusable) string {
-	view := component.View()
+func viewBorderedFocusable(view string, focused bool) string {
 	var style lipgloss.Style
-	if component.Focused() {
+	if focused {
 		style = theme.BorderedAccentStyle
 	} else {
 		style = theme.BorderedStyle
