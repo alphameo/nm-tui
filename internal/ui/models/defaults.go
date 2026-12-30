@@ -60,7 +60,7 @@ func newDefaultToggle() toggle.Model {
 func newDefaultSpinner() spinner.Model {
 	s := spinner.New()
 	s.Style = theme.DefaultStyle
-	s.Spinner = theme.Spinner
+	s.Spinner = theme.Icons.Spinner
 	return s
 }
 

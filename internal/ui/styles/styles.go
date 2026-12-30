@@ -5,13 +5,10 @@ import (
 	"fmt"
 	"image/color"
 	"strings"
-	"time"
 
 	"charm.land/bubbles/v2/help"
-	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/table"
 	"charm.land/bubbles/v2/textinput"
-	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
 	"github.com/alphameo/lazynet/internal/config"
@@ -44,7 +41,6 @@ type Styles struct {
 	DataTableStyles table.Styles
 
 	InputStyles textinput.Styles
-	inputCursor tea.CursorShape
 
 	ToggleStyles toggle.Styles
 
@@ -53,8 +49,7 @@ type Styles struct {
 	TabViewStyles   tabview.Styles
 	TabContentStyle lipgloss.Style
 
-	Spinner spinner.Spinner
-	Icons   Icons
+	Icons Icons
 }
 
 func Init(cfg config.Config) (Styles, error) {
@@ -147,7 +142,7 @@ func (s *Styles) inputStyles() textinput.Styles {
 		},
 		Cursor: textinput.CursorStyle{
 			Color: s.TextColor,
-			Shape: s.inputCursor,
+			Shape: s.Icons.inputCursor,
 			Blink: true,
 		},
 	}
@@ -179,19 +174,11 @@ func (s *Styles) initIcons(icons config.IconConfig) error {
 	}
 	s.Border = border
 
-	spinner, err := resolveSpinner(*icons.SpinnerStyle)
+	iconsSet, err := newIcons(icons)
 	if err != nil {
 		return err
 	}
-	s.Spinner = spinner
-
-	cursor, err := resolveCursorShape(*icons.InputCursorShape)
-	if err != nil {
-		return err
-	}
-	s.inputCursor = cursor
-
-	s.Icons = newIcons(icons)
+	s.Icons = iconsSet
 
 	return nil
 }
@@ -306,57 +293,5 @@ func resolveBorder(borderStyle string) (lipgloss.Border, error) {
 		return lipgloss.InnerHalfBlockBorder(), nil
 	default:
 		return lipgloss.Border{}, fmt.Errorf("border style not resolved: %q", borderStyle)
-	}
-}
-
-func resolveSpinner(spinnerStyle string) (spinner.Spinner, error) {
-	switch spinnerStyle {
-	case config.SpinnerLine:
-		return spinner.Line, nil
-	case config.SpinnerEllipsis:
-		return spinner.Ellipsis, nil
-
-	case config.SpinnerDot:
-		return spinner.Dot, nil
-	case config.SpinnerMiniDot:
-		return spinner.MiniDot, nil
-	case config.SpinnerJump:
-		return spinner.Jump, nil
-	case config.SpinnerPulse:
-		return spinner.Pulse, nil
-	case config.SpinnerPoints:
-		return spinner.Points, nil
-	case config.SpinnerMeter:
-		return SpinnerMeter, nil
-	case config.SpinnerHamburger:
-		return spinner.Hamburger, nil
-	default:
-		return spinner.Spinner{}, fmt.Errorf("spinner style not resolved: %q", spinnerStyle)
-	}
-}
-
-var SpinnerMeter = spinner.Spinner{
-	Frames: []string{
-		"▱ ▱ ▱ ",
-		"▰ ▱ ▱ ",
-		"▰ ▰ ▱ ",
-		"▰ ▰ ▰ ",
-		"▰ ▰ ▱ ",
-		"▰ ▱ ▱ ",
-		"▱ ▱ ▱ ",
-	},
-	FPS: time.Second / 7,
-}
-
-func resolveCursorShape(cursor string) (tea.CursorShape, error) {
-	switch cursor {
-	case config.CursorBar:
-		return tea.CursorBar, nil
-	case config.CursorUnderline:
-		return tea.CursorUnderline, nil
-	case config.CursorBlock:
-		return tea.CursorBlock, nil
-	default:
-		return 0, fmt.Errorf("input cursor shape not resolved: %q", cursor)
 	}
 }
