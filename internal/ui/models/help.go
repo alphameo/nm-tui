@@ -11,7 +11,6 @@ import (
 	"charm.land/lipgloss/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -47,8 +46,8 @@ func NewHelpModel() *HelpModel {
 	v := newDefaultViewport()
 	v.MouseWheelEnabled = true
 	h := newDefaultHelp()
-	h.Ellipsis = styles.SymbolEllipsis
-	h.ShortSeparator = fmt.Sprintf(" %s ", styles.SymbolSeparator)
+	h.Ellipsis = theme.Icons.Ellipsis
+	h.ShortSeparator = fmt.Sprintf(" %s ", theme.Icons.Separator)
 
 	help := HelpModel{
 		viewport: v,
@@ -56,10 +55,10 @@ func NewHelpModel() *HelpModel {
 		help:     h,
 		keys:     keyMap.help,
 
-		FullStyle:    styles.OverlayStyle,
-		ShortStyle:   styles.DefaultStyle.MaxHeight(1),
-		TitleStyle:   styles.DefaultStyle,
-		HeadingStyle: styles.AccentStyle,
+		FullStyle:    theme.OverlayStyle,
+		ShortStyle:   theme.DefaultStyle.MaxHeight(1),
+		TitleStyle:   theme.DefaultStyle,
+		HeadingStyle: theme.AccentStyle,
 	}
 	help.viewport.SetContent(help.fullView())
 	return &help

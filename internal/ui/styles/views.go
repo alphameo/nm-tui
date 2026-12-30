@@ -9,25 +9,25 @@ type focusable interface {
 	Focused() bool
 }
 
-func ViewBorderedFocusable(component focusable) string {
+func (s Styles) ViewBorderedFocusable(component focusable) string {
 	view := component.View()
 	var style lipgloss.Style
 	if component.Focused() {
-		style = BorderedFocusedStyle
+		style = s.BorderedFocusedStyle
 	} else {
-		style = BorderedStyle
+		style = s.BorderedStyle
 	}
 	view = style.Render(view)
 
 	return view
 }
 
-func ViewInputWithValidation(view string, focused bool, err error) string {
+func (s Styles) ViewInputWithValidation(view string, focused bool, err error) string {
 	var style lipgloss.Style
 	if focused {
-		style = BorderedFocusedStyle
+		style = s.BorderedFocusedStyle
 	} else {
-		style = BorderedStyle
+		style = s.BorderedStyle
 	}
 	view = style.Render(view)
 	if err != nil {
@@ -35,10 +35,10 @@ func ViewInputWithValidation(view string, focused bool, err error) string {
 			lipgloss.Center,
 			view,
 			" ",
-			SymbolColoredError,
+			s.Icons.ColoredError,
 		)
 	} else {
-		view = DefaultStyle.PaddingRight(2).Render(view)
+		view = s.DefaultStyle.PaddingRight(2).Render(view)
 	}
 
 	return view

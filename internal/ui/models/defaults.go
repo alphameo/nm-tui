@@ -11,12 +11,11 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 func newDefaultInput() textinput.Model {
 	input := textinput.New()
-	input.SetStyles(styles.InputStyles)
+	input.SetStyles(theme.InputStyles)
 	input.SetWidth(20)
 	input.Prompt = ""
 	return input
@@ -38,12 +37,12 @@ func newDefaultNameInput() textinput.Model {
 
 func newDefaultPassword() PasswordModel {
 	pw := NewPasswordModel(keyMap.password)
-	pw.EchoCharacter = styles.SymbolPwHiddenChar
+	pw.EchoCharacter = theme.Icons.PwHiddenChar
 	pw.Validate = passwordValidator
 	pw.Err = passwordValidator(pw.Value())
 	pw.SetVisibilitySymbols(
-		styles.SymbolPasswordVisibile,
-		styles.SymbolPasswordInvisibile,
+		theme.Icons.PasswordVisible,
+		theme.Icons.PasswordInvisible,
 	)
 	return *pw
 }
@@ -51,23 +50,23 @@ func newDefaultPassword() PasswordModel {
 func newDefaultToggle() toggle.Model {
 	t := toggle.New()
 	t.Keys = keyMap.toggle
-	t.Styles = styles.ToggleStyles
+	t.Styles = theme.ToggleStyles
 	t.Styles.Focused = t.Styles.Focused.Margin(0, 1)
 	t.Styles.Blured = t.Styles.Blured.Margin(0, 1)
-	t.Symbols = styles.SymbolsToggle
+	t.Symbols = theme.Icons.Toggle
 	return t
 }
 
 func newDefaultSpinner() spinner.Model {
 	s := spinner.New()
-	s.Style = styles.DefaultStyle
-	s.Spinner = styles.Spinner
+	s.Style = theme.DefaultStyle
+	s.Spinner = theme.Spinner
 	return s
 }
 
 func newDefaultHelp() help.Model {
 	h := help.New()
-	h.Styles = styles.HelpStyles
+	h.Styles = theme.HelpStyles
 	return h
 }
 
@@ -93,7 +92,7 @@ func ssidValidator(input string) error {
 
 func newDefaultViewport() viewport.Model {
 	viewport := viewport.New()
-	viewport.Style = styles.DefaultStyle
+	viewport.Style = theme.DefaultStyle
 	viewport.MouseWheelDelta = 1
 	viewport.FillHeight = true
 	return viewport

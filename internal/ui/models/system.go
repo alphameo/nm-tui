@@ -12,7 +12,6 @@ import (
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type systemConfig struct {
@@ -67,7 +66,7 @@ func (s *systemState) String() string {
 	case SystemTogglingNetworking:
 		return "Toggling Networking"
 	case SystemDone:
-		return styles.SymbolCheck
+		return theme.Icons.Check
 	default:
 		return "Undefined"
 	}
@@ -123,7 +122,7 @@ func NewSystemModel(
 		netDevices:       networkDevices,
 		indicatorSpinner: s,
 		indicatorState:   SystemDone,
-		IndicatorStyle:   styles.DefaultStyle,
+		IndicatorStyle:   theme.DefaultStyle,
 
 		wwan:       wwan,
 		wifi:       wifi,
@@ -131,12 +130,12 @@ func NewSystemModel(
 
 		connectivity: "",
 
-		ControlsStyle: styles.DefaultStyle.Margin(1, 0),
+		ControlsStyle: theme.DefaultStyle.Margin(1, 0),
 		sysMngr:       sysManager,
 		keys:          keyMap.system,
 
 		Style:             lipgloss.NewStyle(),
-		ConnectivityStyle: styles.BoldStyle,
+		ConnectivityStyle: theme.BoldStyle,
 	}
 
 	focuses := make([]focus.Focusable, 4)

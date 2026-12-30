@@ -10,7 +10,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
 
@@ -101,18 +100,18 @@ func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesMo
 
 		keys:         keyMap.networkProfiles,
 		netMngr:      networksManager,
-		FocusedStyle: styles.BorderedFocusedStyle,
-		BluredStyle:  styles.BorderedStyle,
+		FocusedStyle: theme.BorderedFocusedStyle,
+		BluredStyle:  theme.BorderedStyle,
 
-		TitleColor: styles.AccentColor,
+		TitleColor: theme.AccentColor,
 
-		IconActive:    styles.SymbolCheck,
-		IconAvailable: styles.SymbolAvailable,
+		IconActive:    theme.Icons.Check,
+		IconAvailable: theme.Icons.Available,
 	}
 
 	model.SetTableStyles(
-		styles.TableStyles,
-		styles.DataTableStyles,
+		theme.TableStyles,
+		theme.DataTableStyles,
 	)
 
 	return model

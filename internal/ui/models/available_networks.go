@@ -11,7 +11,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
 
@@ -104,8 +103,8 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 		Width: len(availableNetworksCfg.securityColTitle),
 	}
 	cols[availableNetworksCfg.signalColIdx] = table.Column{
-		Title: styles.SymbolSignal,
-		Width: max(availableNetworksCfg.minSignalColWidth, len(styles.SymbolSignal)),
+		Title: theme.Icons.Signal,
+		Width: max(availableNetworksCfg.minSignalColWidth, len(theme.Icons.Signal)),
 	}
 	cols[availableNetworksCfg.modeColIdx] = table.Column{
 		Title: availableNetworksCfg.modeColTitle,
@@ -134,18 +133,18 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 
 		keys:         keyMap.availableNetworks,
 		netMngr:      networksManager,
-		FocusedStyle: styles.BorderedFocusedStyle,
-		BluredStyle:  styles.BorderedStyle,
+		FocusedStyle: theme.BorderedFocusedStyle,
+		BluredStyle:  theme.BorderedStyle,
 
-		TitleColor: styles.AccentColor,
+		TitleColor: theme.AccentColor,
 
-		IconActive: styles.SymbolCheck,
-		IconSaved:  styles.SymbolSaved,
+		IconActive: theme.Icons.Check,
+		IconSaved:  theme.Icons.Saved,
 	}
 
 	model.SetTableStyles(
-		styles.TableStyles,
-		styles.DataTableStyles,
+		theme.TableStyles,
+		theme.DataTableStyles,
 	)
 
 	return model

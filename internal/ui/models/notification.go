@@ -5,8 +5,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type Notification struct {
@@ -19,7 +17,7 @@ type Notification struct {
 
 func NewNotification(closeTime time.Duration) Notification {
 	n := Notification{
-		style:     styles.NotifBorderedStyle,
+		style:     theme.NotifBorderedStyle,
 		closeTime: closeTime,
 	}
 	return n

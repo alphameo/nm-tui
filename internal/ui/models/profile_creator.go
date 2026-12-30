@@ -12,7 +12,6 @@ import (
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -78,8 +77,8 @@ func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorMode
 
 		netMngr: networksManager,
 
-		Style:      styles.OverlayStyle,
-		TitleStyle: styles.DefaultStyle,
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 4)
@@ -195,7 +194,7 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 
 func (m *ProfileCreatorModel) View() string {
 	ssid := m.ssid.View()
-	ssid = styles.ViewInputWithValidation(
+	ssid = theme.ViewInputWithValidation(
 		ssid,
 		m.ssid.Focused(),
 		m.ssid.Err,
@@ -203,12 +202,12 @@ func (m *ProfileCreatorModel) View() string {
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := theme.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileCreatorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(
+	password = theme.ViewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,

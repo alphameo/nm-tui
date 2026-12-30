@@ -11,7 +11,6 @@ import (
 	zone "github.com/lrstanley/bubblezone/v2"
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -64,8 +63,8 @@ func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
 		keys:     keyMap.connector,
 		netMngr:  networksManager,
 
-		Style:      styles.OverlayStyle,
-		TitleStyle: styles.DefaultStyle,
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 2)
@@ -146,12 +145,12 @@ func (m *ConnectorModel) View() string {
 	ssid := m.ssid
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID      ", ssid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := theme.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(connectorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(
+	password = theme.ViewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,

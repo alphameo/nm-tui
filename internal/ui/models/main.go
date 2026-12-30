@@ -78,10 +78,11 @@ func NewMainModel(
 ) (*MainModel, error) {
 	zone.NewGlobal()
 
-	err := styles.Init(cfg)
+	t, err := styles.Init(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("style initialization: %w", err)
 	}
+	theme = t
 
 	keyMap = initKeys(*cfg.Keys)
 
@@ -100,13 +101,13 @@ func NewMainModel(
 
 	system := NewSystemModel(netDevices, sysManager)
 
-	networks.Style = styles.TabContentStyle
-	system.Style = styles.TabContentStyle
+	networks.Style = theme.TabContentStyle
+	system.Style = theme.TabContentStyle
 	tabs := tabview.New([]tabview.Tab{
 		{Title: networks.Title(), Content: tabview.Bind(&networks)},
 		{Title: system.Title(), Content: tabview.Bind(&system)},
 	})
-	tabs.SetStyles(styles.TabViewStyles)
+	tabs.SetStyles(theme.TabViewStyles)
 	tabs.Keys = keyMap.tabs
 
 	notification := NewNotification(mainCfg.notificationCloseTime)

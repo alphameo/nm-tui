@@ -12,7 +12,6 @@ import (
 
 	"github.com/alphameo/lazynet/internal/domain"
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type networksConfig struct {
@@ -66,7 +65,7 @@ func (s *networksState) String() string {
 	case NetsCreating:
 		return "Creating Connection Profile"
 	case NetsDone:
-		return styles.SymbolCheck
+		return theme.Icons.Check
 	default:
 		return "Undefined"
 	}
@@ -104,7 +103,7 @@ func NewNetworksModel(
 		profiles:  netProfiles,
 
 		indicatorSpinner: s,
-		IndicatorStyle:   styles.DefaultStyle,
+		IndicatorStyle:   theme.DefaultStyle,
 
 		netMngr: networksManager,
 		portal:  portalOpener,

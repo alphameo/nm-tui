@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/color"
 	"strings"
+	"time"
 
 	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/spinner"
@@ -18,9 +19,7 @@ import (
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
 )
 
-var (
-	userTermFG string
-
+type Styles struct {
 	TextColor   color.Color
 	BgColor     color.Color
 	AccentColor color.Color
@@ -33,15 +32,19 @@ var (
 	MutedStyle   lipgloss.Style
 	BoldStyle    lipgloss.Style
 
-	Border               lipgloss.Border = lipgloss.RoundedBorder()
+	Border               lipgloss.Border
 	BorderedStyle        lipgloss.Style
 	BorderedFocusedStyle lipgloss.Style
+
+	OverlayStyle lipgloss.Style
+
+	NotifBorderedStyle lipgloss.Style
 
 	TableStyles     table.Styles
 	DataTableStyles table.Styles
 
-	InputCursor tea.CursorShape
 	InputStyles textinput.Styles
+	InputCursor tea.CursorShape
 
 	ToggleStyles toggle.Styles
 
@@ -50,210 +53,194 @@ var (
 	TabViewStyles   tabview.Styles
 	TabContentStyle lipgloss.Style
 
-	OverlayStyle       lipgloss.Style
-	NotifBorderedStyle lipgloss.Style
-
-	Spinner spinner.Spinner = spinner.Line
-)
-
-func Init(cfg config.Config) error {
-	err := initIcons(*cfg.Icons)
-	if err != nil {
-		return err
-	}
-	err = initColors(*cfg.Colors)
-	if err != nil {
-		return err
-	}
-
-	UpdateColorscheme()
-
-	return nil
+	Spinner spinner.Spinner
+	Icons   Icons
 }
 
-func SetTextColor(color color.Color) {
-	TextColor = color
+func Init(cfg config.Config) (Styles, error) {
+	t := Styles{
+		Border:  lipgloss.RoundedBorder(),
+		Spinner: spinner.Line,
+	}
+	if err := t.initOptions(*cfg.Icons); err != nil {
+		return Styles{}, err
+	}
+	if err := t.initColors(*cfg.Colors); err != nil {
+		return Styles{}, err
+	}
+
+	t.updateColorscheme()
+
+	return t, nil
 }
 
-func UpdateColorscheme() {
-	DefaultStyle = lipgloss.NewStyle().Foreground(TextColor).Background(BgColor)
-	AccentStyle = DefaultStyle.Foreground(AccentColor).Bold(true)
-	MutedStyle = DefaultStyle.Foreground(MutedColor)
-	BoldStyle = DefaultStyle.Bold(true)
+func (s *Styles) SetTextColor(color color.Color) {
+	s.TextColor = color
+}
 
-	BorderedStyle = DefaultStyle.Border(Border).
-		BorderForeground(TextColor).BorderBackground(BgColor)
-	BorderedFocusedStyle = BorderedStyle.BorderForeground(AccentColor)
+func (s *Styles) updateColorscheme() {
+	s.DefaultStyle = lipgloss.NewStyle().Foreground(s.TextColor).Background(s.BgColor)
+	s.AccentStyle = s.DefaultStyle.Foreground(s.AccentColor).Bold(true)
+	s.MutedStyle = s.DefaultStyle.Foreground(s.MutedColor)
+	s.BoldStyle = s.DefaultStyle.Bold(true)
 
-	TableStyles = tableStyles()
-	DataTableStyles = dataTableStyles()
+	s.BorderedStyle = s.DefaultStyle.Border(s.Border).
+		BorderForeground(s.TextColor).BorderBackground(s.BgColor)
+	s.BorderedFocusedStyle = s.BorderedStyle.BorderForeground(s.AccentColor)
 
-	InputStyles = inputStyles()
+	s.TableStyles = s.tableStyles()
+	s.DataTableStyles = s.dataTableStyles()
 
-	ToggleStyles = toggleStyles()
+	s.InputStyles = s.inputStyles()
 
-	HelpStyles = helpStyles()
+	s.ToggleStyles = s.toggleStyles()
 
-	TabViewStyles = tabview.GenerateStyles(BorderedStyle)
-	TabContentStyle = DefaultStyle.Border(tabview.DefaultContentBorder(Border))
+	s.HelpStyles = s.helpStyles()
 
-	OverlayStyle = DefaultStyle.
-		Border(Border).
+	s.TabViewStyles = tabview.GenerateStyles(s.BorderedStyle)
+	s.TabContentStyle = s.DefaultStyle.Border(tabview.DefaultContentBorder(s.Border))
+
+	s.OverlayStyle = s.DefaultStyle.
+		Border(s.Border).
 		Align(lipgloss.Center, lipgloss.Center).
 		Padding(2, 4).
-		BorderForeground(AccentColor).
-		BorderBackground(BgColor).
+		BorderForeground(s.AccentColor).
+		BorderBackground(s.BgColor).
 		AlignHorizontal(lipgloss.Left)
 
-	NotifBorderedStyle = OverlayStyle.BorderForeground(NotifColor)
+	s.NotifBorderedStyle = s.OverlayStyle.BorderForeground(s.NotifColor)
 
-	SymbolColoredError = DefaultStyle.Foreground(ErrorColor).Render(SymbolError)
+	s.Icons.ColoredError = s.DefaultStyle.Foreground(s.ErrorColor).Render(s.Icons.Error)
 }
 
-func tableStyles() table.Styles {
+func (s *Styles) tableStyles() table.Styles {
 	return table.Styles{
 		Selected: lipgloss.NewStyle().
-			Foreground(TextColor).
-			Background(AccentColor),
+			Foreground(s.TextColor).
+			Background(s.AccentColor),
 		Header: lipgloss.NewStyle().
-			BorderStyle(Border).
-			BorderForeground(MutedColor).
-			BorderBackground(BgColor).
+			BorderStyle(s.Border).
+			BorderForeground(s.MutedColor).
+			BorderBackground(s.BgColor).
 			BorderBottom(true).
 			Padding(0, 1),
 		Cell: lipgloss.NewStyle().Padding(0, 1),
 	}
 }
 
-func dataTableStyles() table.Styles {
-	style := tableStyles()
-	style.Selected = style.Selected.Background(BgColor)
+func (s *Styles) dataTableStyles() table.Styles {
+	style := s.tableStyles()
+	style.Selected = style.Selected.Background(s.BgColor)
 	return style
 }
 
-func inputStyles() textinput.Styles {
+func (s *Styles) inputStyles() textinput.Styles {
 	return textinput.Styles{
 		Focused: textinput.StyleState{
-			Placeholder: MutedStyle,
-			Suggestion:  DefaultStyle,
-			Prompt:      DefaultStyle,
-			Text:        DefaultStyle,
+			Placeholder: s.MutedStyle,
+			Suggestion:  s.DefaultStyle,
+			Prompt:      s.DefaultStyle,
+			Text:        s.DefaultStyle,
 		},
 		Blurred: textinput.StyleState{
-			Placeholder: MutedStyle,
-			Suggestion:  DefaultStyle,
-			Prompt:      DefaultStyle,
-			Text:        DefaultStyle,
+			Placeholder: s.MutedStyle,
+			Suggestion:  s.DefaultStyle,
+			Prompt:      s.DefaultStyle,
+			Text:        s.DefaultStyle,
 		},
 		Cursor: textinput.CursorStyle{
-			Color: TextColor,
-			Shape: InputCursor,
+			Color: s.TextColor,
+			Shape: s.InputCursor,
 			Blink: true,
 		},
 	}
 }
 
-func toggleStyles() toggle.Styles {
+func (s *Styles) toggleStyles() toggle.Styles {
 	return toggle.Styles{
-		Focused: AccentStyle,
-		Blured:  DefaultStyle,
+		Focused: s.AccentStyle,
+		Blured:  s.DefaultStyle,
 	}
 }
 
-func helpStyles() help.Styles {
+func (s *Styles) helpStyles() help.Styles {
 	style := help.DefaultDarkStyles()
-	style.ShortKey = DefaultStyle
-	style.ShortDesc = MutedStyle
-	style.ShortSeparator = MutedStyle
-	style.Ellipsis = MutedStyle
-	style.FullKey = DefaultStyle
-	style.FullDesc = MutedStyle
-	style.FullSeparator = MutedStyle
+	style.ShortKey = s.DefaultStyle
+	style.ShortDesc = s.MutedStyle
+	style.ShortSeparator = s.MutedStyle
+	style.Ellipsis = s.MutedStyle
+	style.FullKey = s.DefaultStyle
+	style.FullDesc = s.MutedStyle
+	style.FullSeparator = s.MutedStyle
 	return style
 }
 
-func initIcons(icons config.IconConfig) error {
+func (s *Styles) initOptions(icons config.IconConfig) error {
 	border, err := resolveBorderStyle(*icons.BorderStyle)
 	if err != nil {
 		return err
 	}
-	Border = border
+	s.Border = border
 
 	spinner, err := resolveSpinnerStyle(*icons.SpinnerStyle)
 	if err != nil {
 		return err
 	}
-	Spinner = spinner
+	s.Spinner = spinner
 
 	cursor, err := resolveCursorShape(*icons.InputCursorShape)
 	if err != nil {
 		return err
 	}
-	InputCursor = cursor
+	s.InputCursor = cursor
 
-	SymbolsToggle = toggle.Symbols{Activated: *icons.ToggleOn, Deactivated: *icons.ToggleOff}
-	SymbolPasswordVisibile = *icons.PasswordVisible
-	SymbolPasswordInvisibile = *icons.PasswordInvisible
-	SymbolPwHiddenChar = []rune(*icons.PwHiddenChar)[0]
-	SymbolError = *icons.Error
-	SymbolCheck = *icons.Check
-	SymbolConnection = *icons.Connection
-	SymbolSignal = *icons.Signal
-	SymbolSaved = *icons.Saved
-	SymbolAvailable = *icons.Available
-	SymbolAccessPoint = *icons.AccessPoint
-	SymbolInfra = *icons.Infra
-	SymbolMesh = *icons.Mesh
-	SymbolAdHoc = *icons.AdHoc
-	SymbolEllipsis = *icons.Ellipsis
-	SymbolSeparator = *icons.Separator
+	s.Icons = newIcons(icons)
 
 	return nil
 }
 
-func initColors(colors config.ColorConfig) error {
-	var err error
-	userTermFG, err = queryTerminalForegroundColor()
+func (s *Styles) initColors(colors config.ColorConfig) error {
+	termFG, err := queryTerminalForegroundColor()
 	if err != nil {
 		return err
 	}
 
-	color, err := resolveCfgColor(*colors.Text)
+	color, err := resolveCfgColor(*colors.Text, termFG)
 	if err != nil {
 		return err
 	}
-	TextColor = lipgloss.Color(color)
+	s.TextColor = lipgloss.Color(color)
 
-	color, err = resolveCfgColor(*colors.Accent)
+	color, err = resolveCfgColor(*colors.Accent, termFG)
 	if err != nil {
 		return err
 	}
-	AccentColor = lipgloss.Color(color)
+	s.AccentColor = lipgloss.Color(color)
 
-	color, err = resolveCfgColor(*colors.Muted)
+	color, err = resolveCfgColor(*colors.Muted, termFG)
 	if err != nil {
 		return err
 	}
-	MutedColor = lipgloss.Color(color)
+	s.MutedColor = lipgloss.Color(color)
 
-	color, err = resolveCfgColor(*colors.Error)
+	color, err = resolveCfgColor(*colors.Error, termFG)
 	if err != nil {
 		return err
 	}
-	ErrorColor = lipgloss.Color(color)
+	s.ErrorColor = lipgloss.Color(color)
 
-	color, err = resolveCfgColor(*colors.Notif)
+	color, err = resolveCfgColor(*colors.Notif, termFG)
 	if err != nil {
 		return err
 	}
-	NotifColor = lipgloss.Color(color)
+	s.NotifColor = lipgloss.Color(color)
 
-	BgColor = lipgloss.Color("")
+	s.BgColor = lipgloss.Color("")
 
 	return nil
 }
 
-func resolveCfgColor(cfgColor string) (string, error) {
+func resolveCfgColor(cfgColor, termFG string) (string, error) {
 	c := strings.ToLower(cfgColor)
 	switch c {
 	case config.ColorBlack:
@@ -289,7 +276,7 @@ func resolveCfgColor(cfgColor string) (string, error) {
 	case config.ColorBrightWhite:
 		return "15", nil
 	case config.ColorNone:
-		return userTermFG, nil
+		return termFG, nil
 	}
 
 	if config.ValidHex(c) {
@@ -343,11 +330,26 @@ func resolveSpinnerStyle(spinnerStyle string) (spinner.Spinner, error) {
 	case config.SpinnerPoints:
 		return spinner.Points, nil
 	case config.SpinnerMeter:
-		return spinnerMeter, nil
+		return spinnerMeter(), nil
 	case config.SpinnerHamburger:
 		return spinner.Hamburger, nil
 	default:
 		return spinner.Spinner{}, fmt.Errorf("spinner style not resolved: %q", spinnerStyle)
+	}
+}
+
+func spinnerMeter() spinner.Spinner {
+	return spinner.Spinner{
+		Frames: []string{
+			"▱ ▱ ▱ ",
+			"▰ ▱ ▱ ",
+			"▰ ▰ ▱ ",
+			"▰ ▰ ▰ ",
+			"▰ ▰ ▱ ",
+			"▰ ▱ ▱ ",
+			"▱ ▱ ▱ ",
+		},
+		FPS: time.Second / 7,
 	}
 }
 

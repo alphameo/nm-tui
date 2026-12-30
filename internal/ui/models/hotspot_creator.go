@@ -11,7 +11,6 @@ import (
 	zone "github.com/lrstanley/bubblezone/v2"
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -67,8 +66,8 @@ func NewHotspotCreatorModel(networksManager NetworksManager) *HotspotCreatorMode
 		keys:     keyMap.hotspotCreator,
 		netMngr:  networksManager,
 
-		Style:      styles.OverlayStyle,
-		TitleStyle: styles.DefaultStyle,
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 3)
@@ -169,7 +168,7 @@ func (m *HotspotCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 
 func (m *HotspotCreatorModel) View() string {
 	ssid := m.ssid.View()
-	ssid = styles.ViewInputWithValidation(
+	ssid = theme.ViewInputWithValidation(
 		ssid,
 		m.ssid.Focused(),
 		m.ssid.Err,
@@ -177,12 +176,12 @@ func (m *HotspotCreatorModel) View() string {
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(hotspotCreatorCfg.ssidID, ssid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := theme.ViewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(hotspotCreatorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(password, m.password.Focused(), m.password.Err)
+	password = theme.ViewInputWithValidation(password, m.password.Focused(), m.password.Err)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(hotspotCreatorCfg.pwID, password)
 

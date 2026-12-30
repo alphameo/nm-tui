@@ -7,7 +7,6 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/alphameo/lazynet/internal/domain"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 )
 
@@ -84,7 +83,7 @@ func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 
 	t := table.New(
 		table.WithColumns(cols),
-		table.WithStyles(styles.DataTableStyles),
+		table.WithStyles(theme.DataTableStyles),
 	)
 	model := &NetworkDevicesModel{
 		table:              t,
@@ -94,14 +93,14 @@ func NewNetworkDevicesModel(sysMngr SystemManager) *NetworkDevicesModel {
 		sysMngr: sysMngr,
 		keys:    keyMap.networkDevices,
 
-		FocusedStyle: styles.BorderedFocusedStyle,
-		BluredStyle:  styles.BorderedStyle,
-		TitleStyle:   styles.AccentStyle,
+		FocusedStyle: theme.BorderedFocusedStyle,
+		BluredStyle:  theme.BorderedStyle,
+		TitleStyle:   theme.AccentStyle,
 	}
 
 	model.SetTableStyles(
-		styles.TableStyles,
-		styles.DataTableStyles,
+		theme.TableStyles,
+		theme.DataTableStyles,
 	)
 
 	return model
