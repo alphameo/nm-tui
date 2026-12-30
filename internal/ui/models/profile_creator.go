@@ -194,7 +194,7 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 
 func (m *ProfileCreatorModel) View() string {
 	ssid := m.ssid.View()
-	ssid = theme.ViewInputWithValidation(
+	ssid = viewInputWithValidation(
 		ssid,
 		m.ssid.Focused(),
 		m.ssid.Err,
@@ -202,12 +202,12 @@ func (m *ProfileCreatorModel) View() string {
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
-	name := theme.ViewBorderedFocusable(&m.name)
+	name := viewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileCreatorCfg.nameID, name)
 
 	password := m.password.View()
-	password = theme.ViewInputWithValidation(
+	password = viewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,

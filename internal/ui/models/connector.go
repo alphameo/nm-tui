@@ -145,12 +145,12 @@ func (m *ConnectorModel) View() string {
 	ssid := m.ssid
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID      ", ssid)
 
-	name := theme.ViewBorderedFocusable(&m.name)
+	name := viewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(connectorCfg.nameID, name)
 
 	password := m.password.View()
-	password = theme.ViewInputWithValidation(
+	password = viewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,

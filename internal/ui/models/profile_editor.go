@@ -241,12 +241,12 @@ func (m *ProfileEditorModel) View() string {
 	uuid := m.uuid
 	uuid = lipgloss.JoinHorizontal(lipgloss.Center, "UUID     ", uuid)
 
-	name := theme.ViewBorderedFocusable(&m.name)
+	name := viewBorderedFocusable(&m.name)
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileEditorCfg.nameID, name)
 
 	password := m.password.View()
-	password = theme.ViewInputWithValidation(
+	password = viewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,
@@ -263,7 +263,7 @@ func (m *ProfileEditorModel) View() string {
 	autoconn = zone.Mark(profileEditorCfg.autoconnLblID, autoconn)
 
 	autoconnPrior := m.autoconnPriority.View()
-	autoconnPrior = theme.ViewInputWithValidation(
+	autoconnPrior = viewInputWithValidation(
 		autoconnPrior,
 		m.autoconnPriority.Focused(),
 		m.autoconnPriority.Err,

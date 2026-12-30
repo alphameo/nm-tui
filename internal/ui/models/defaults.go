@@ -118,3 +118,43 @@ func resizeViewport(v *viewport.Model, width, height int) {
 	v.SetWidth(w)
 	v.SetHeight(h)
 }
+
+type focusable interface {
+	View() string
+	Focused() bool
+}
+
+func viewBorderedFocusable(component focusable) string {
+	view := component.View()
+	var style lipgloss.Style
+	if component.Focused() {
+		style = theme.BorderedAccentStyle
+	} else {
+		style = theme.BorderedStyle
+	}
+	view = style.Render(view)
+
+	return view
+}
+
+func viewInputWithValidation(view string, focused bool, err error) string {
+	var style lipgloss.Style
+	if focused {
+		style = theme.BorderedAccentStyle
+	} else {
+		style = theme.BorderedStyle
+	}
+	view = style.Render(view)
+	if err != nil {
+		view = lipgloss.JoinHorizontal(
+			lipgloss.Center,
+			view,
+			" ",
+			theme.Icons.ColoredError,
+		)
+	} else {
+		view = theme.DefaultStyle.PaddingRight(2).Render(view)
+	}
+
+	return view
+}
