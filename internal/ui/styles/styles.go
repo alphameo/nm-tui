@@ -330,7 +330,7 @@ func resolveSpinnerStyle(spinnerStyle string) (spinner.Spinner, error) {
 	case config.SpinnerPoints:
 		return spinner.Points, nil
 	case config.SpinnerMeter:
-		return spinnerMeter(), nil
+		return SpinnerMeter, nil
 	case config.SpinnerHamburger:
 		return spinner.Hamburger, nil
 	default:
@@ -338,19 +338,17 @@ func resolveSpinnerStyle(spinnerStyle string) (spinner.Spinner, error) {
 	}
 }
 
-func spinnerMeter() spinner.Spinner {
-	return spinner.Spinner{
-		Frames: []string{
-			"▱ ▱ ▱ ",
-			"▰ ▱ ▱ ",
-			"▰ ▰ ▱ ",
-			"▰ ▰ ▰ ",
-			"▰ ▰ ▱ ",
-			"▰ ▱ ▱ ",
-			"▱ ▱ ▱ ",
-		},
-		FPS: time.Second / 7,
-	}
+var SpinnerMeter = spinner.Spinner{
+	Frames: []string{
+		"▱ ▱ ▱ ",
+		"▰ ▱ ▱ ",
+		"▰ ▰ ▱ ",
+		"▰ ▰ ▰ ",
+		"▰ ▰ ▱ ",
+		"▰ ▱ ▱ ",
+		"▱ ▱ ▱ ",
+	},
+	FPS: time.Second / 7,
 }
 
 func resolveCursorShape(cursor string) (tea.CursorShape, error) {
