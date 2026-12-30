@@ -6,8 +6,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
-
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type confirmConfig struct {
@@ -27,15 +25,17 @@ type ConfirmModel struct {
 	Question string
 	Action   tea.Cmd
 
-	help   help.Model
-	styles lipgloss.Style
-	keys   confirmKeyMap
+	help  help.Model
+	Style lipgloss.Style
+	keys  confirmKeyMap
 }
 
-func NewConfirmModel(style lipgloss.Style) *ConfirmModel {
-	help := help.New()
-	help.Styles = styles.HelpStyles
-	return &ConfirmModel{styles: style, keys: keyMap.confirm, help: help}
+func NewConfirmModel() *ConfirmModel {
+	return &ConfirmModel{
+		Style: theme.OverlayStyle,
+		keys:  keyMap.confirm,
+		help:  newDefaultHelp(),
+	}
 }
 
 func (m *ConfirmModel) Init() tea.Cmd {
@@ -70,7 +70,7 @@ func (m *ConfirmModel) View() string {
 	)
 
 	view = zone.Mark(confirmCfg.windowID, view)
-	return m.styles.Render(view)
+	return m.Style.Render(view)
 }
 
 type ConfirmMsg struct {

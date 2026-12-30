@@ -12,7 +12,6 @@ import (
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -62,7 +61,9 @@ type ProfileCreatorModel struct {
 	keys profileCreatorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorModel {
@@ -75,7 +76,9 @@ func NewProfileCreatorModel(networksManager NetworksManager) *ProfileCreatorMode
 		keys: keyMap.profileCreator,
 
 		netMngr: networksManager,
-		Style:   lipgloss.NewStyle(),
+
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 4)
@@ -191,7 +194,7 @@ func (m *ProfileCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 
 func (m *ProfileCreatorModel) View() string {
 	ssid := m.ssid.View()
-	ssid = styles.ViewInputWithValidation(
+	ssid = viewInputWithValidation(
 		ssid,
 		m.ssid.Focused(),
 		m.ssid.Err,
@@ -199,12 +202,13 @@ func (m *ProfileCreatorModel) View() string {
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(profileCreatorCfg.ssidID, ssid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := m.name.View()
+	name = viewBorderedFocusable(name, m.name.Focused())
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileCreatorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(
+	password = viewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,
@@ -226,7 +230,7 @@ func (m *ProfileCreatorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(profileCreatorCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(profileCreatorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,

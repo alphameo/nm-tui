@@ -11,7 +11,6 @@ import (
 	zone "github.com/lrstanley/bubblezone/v2"
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -54,7 +53,9 @@ type HotspotCreatorModel struct {
 	keys hotspotCreatorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	TitleStyle lipgloss.Style
+	Style      lipgloss.Style
 }
 
 func NewHotspotCreatorModel(networksManager NetworksManager) *HotspotCreatorModel {
@@ -64,7 +65,9 @@ func NewHotspotCreatorModel(networksManager NetworksManager) *HotspotCreatorMode
 		password: newDefaultPassword(),
 		keys:     keyMap.hotspotCreator,
 		netMngr:  networksManager,
-		Style:    lipgloss.NewStyle(),
+
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 3)
@@ -165,7 +168,7 @@ func (m *HotspotCreatorModel) tryHandleMouseRelease(msg tea.MouseReleaseMsg) (te
 
 func (m *HotspotCreatorModel) View() string {
 	ssid := m.ssid.View()
-	ssid = styles.ViewInputWithValidation(
+	ssid = viewInputWithValidation(
 		ssid,
 		m.ssid.Focused(),
 		m.ssid.Err,
@@ -173,12 +176,13 @@ func (m *HotspotCreatorModel) View() string {
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID     ", ssid)
 	ssid = zone.Mark(hotspotCreatorCfg.ssidID, ssid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := m.name.View()
+	name = viewBorderedFocusable(name, m.name.Focused())
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(hotspotCreatorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(password, m.password.Focused(), m.password.Err)
+	password = viewInputWithValidation(password, m.password.Focused(), m.password.Err)
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(hotspotCreatorCfg.pwID, password)
 
@@ -193,7 +197,7 @@ func (m *HotspotCreatorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(hotspotCreatorCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(hotspotCreatorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,

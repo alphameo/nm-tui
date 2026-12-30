@@ -11,7 +11,6 @@ import (
 	zone "github.com/lrstanley/bubblezone/v2"
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -51,7 +50,9 @@ type ConnectorModel struct {
 	keys connectorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
@@ -61,7 +62,9 @@ func NewConnectorModel(networksManager NetworksManager) *ConnectorModel {
 		password: newDefaultPassword(),
 		keys:     keyMap.connector,
 		netMngr:  networksManager,
-		Style:    lipgloss.NewStyle(),
+
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 2)
@@ -142,12 +145,13 @@ func (m *ConnectorModel) View() string {
 	ssid := m.ssid
 	ssid = lipgloss.JoinHorizontal(lipgloss.Center, "SSID      ", ssid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := m.name.View()
+	name = viewBorderedFocusable(name, m.name.Focused())
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(connectorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(
+	password = viewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,
@@ -167,7 +171,7 @@ func (m *ConnectorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(connectorCfg.title))
+	title := m.TitleStyle.Render(renderer.RenderTitle(connectorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,

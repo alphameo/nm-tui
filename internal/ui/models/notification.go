@@ -15,6 +15,14 @@ type Notification struct {
 	style     lipgloss.Style
 }
 
+func NewNotification(closeTime time.Duration) Notification {
+	n := Notification{
+		style:     theme.NotificationStyle,
+		closeTime: closeTime,
+	}
+	return n
+}
+
 type (
 	NotificationTextMsg     string
 	NotificationActivityMsg bool

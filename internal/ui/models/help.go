@@ -11,7 +11,6 @@ import (
 	"charm.land/lipgloss/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -35,26 +34,31 @@ type HelpModel struct {
 	help     help.Model
 	keyMap   keyMaps
 
-	keys       helpKeyMap
-	FullStyle  lipgloss.Style
-	ShortStyle lipgloss.Style
+	keys helpKeyMap
+
+	FullStyle    lipgloss.Style
+	ShortStyle   lipgloss.Style
+	TitleStyle   lipgloss.Style
+	HeadingStyle lipgloss.Style
 }
 
 func NewHelpModel() *HelpModel {
 	v := newDefaultViewport()
 	v.MouseWheelEnabled = true
-	h := help.New()
-	h.Styles = styles.HelpStyles
-	h.Ellipsis = styles.SymbolEllipsis
-	h.ShortSeparator = fmt.Sprintf(" %s ", styles.SymbolSeparator)
+	h := newDefaultHelp()
+	h.Ellipsis = theme.Icons.Ellipsis
+	h.ShortSeparator = fmt.Sprintf(" %s ", theme.Icons.Separator)
 
 	help := HelpModel{
-		viewport:   v,
-		keyMap:     keyMap,
-		help:       h,
-		keys:       keyMap.help,
-		FullStyle:  lipgloss.NewStyle(),
-		ShortStyle: lipgloss.NewStyle().MaxHeight(1),
+		viewport: v,
+		keyMap:   keyMap,
+		help:     h,
+		keys:     keyMap.help,
+
+		FullStyle:    theme.OverlayStyle,
+		ShortStyle:   theme.DefaultStyle.MaxHeight(1),
+		TitleStyle:   theme.DefaultStyle,
+		HeadingStyle: theme.AccentStyle,
 	}
 	help.viewport.SetContent(help.fullView())
 	return &help
@@ -97,8 +101,8 @@ func (m *HelpModel) Update(msg tea.Msg) (*HelpModel, tea.Cmd) {
 
 func (m *HelpModel) View() string {
 	view := m.viewport.View()
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(helpCfg.title))
-	view = styles.OverlayStyle.Render(view)
+	title := m.TitleStyle.Render(renderer.RenderTitle(helpCfg.title))
+	view = m.FullStyle.Render(view)
 	view = compositor.Compose(
 		title,
 		view,
@@ -118,59 +122,59 @@ func (m *HelpModel) ShortViewFor(bindings []key.Binding) string {
 func (m *HelpModel) fullView() string {
 	var view string
 	globalTTL := "Global"
-	globalTTL = styles.AccentStyle.Render(globalTTL)
+	globalTTL = m.HeadingStyle.Render(globalTTL)
 	global := m.globalFull()
 
 	mainTTL := "Main"
-	mainTTL = styles.AccentStyle.Render(mainTTL)
+	mainTTL = m.HeadingStyle.Render(mainTTL)
 	main := m.mainFull()
 
 	helpTTL := "Help Menu"
-	helpTTL = styles.AccentStyle.Render(helpTTL)
+	helpTTL = m.HeadingStyle.Render(helpTTL)
 	help := m.helpFull()
 
 	systemTTL := "System"
-	systemTTL = styles.AccentStyle.Render(systemTTL)
+	systemTTL = m.HeadingStyle.Render(systemTTL)
 	system := m.systemFull()
 
 	netDevicesTTL := "Network Devices"
-	netDevicesTTL = styles.AccentStyle.Render(netDevicesTTL)
+	netDevicesTTL = m.HeadingStyle.Render(netDevicesTTL)
 	netDevices := m.netDevicesFull()
 
 	deviceInfoTTL := "Device Info"
-	deviceInfoTTL = styles.AccentStyle.Render(deviceInfoTTL)
+	deviceInfoTTL = m.HeadingStyle.Render(deviceInfoTTL)
 	deviceInfo := m.deviceInfoFull()
 
 	availableNetworksTTL := "Available Networks"
-	availableNetworksTTL = styles.AccentStyle.Render(availableNetworksTTL)
+	availableNetworksTTL = m.HeadingStyle.Render(availableNetworksTTL)
 	availableNetworks := m.availableNetworksFull()
 
 	connectorTTL := "Connector"
-	connectorTTL = styles.AccentStyle.Render(connectorTTL)
+	connectorTTL = m.HeadingStyle.Render(connectorTTL)
 	connector := m.connectorFull()
 
 	hotspotCreatorTTL := "Hotspot Creator"
-	hotspotCreatorTTL = styles.AccentStyle.Render(hotspotCreatorTTL)
+	hotspotCreatorTTL = m.HeadingStyle.Render(hotspotCreatorTTL)
 	hotspotCreator := m.hotspotCreatorFull()
 
 	networkProfilesTTL := "Network Profiles"
-	networkProfilesTTL = styles.AccentStyle.Render(networkProfilesTTL)
+	networkProfilesTTL = m.HeadingStyle.Render(networkProfilesTTL)
 	networkProfiles := m.networkProfilesFull()
 
 	networksTTL := "Networks"
-	networksTTL = styles.AccentStyle.Render(networksTTL)
+	networksTTL = m.HeadingStyle.Render(networksTTL)
 	networks := m.networksFull()
 
 	profileCreatorTTL := "Network Creator"
-	profileCreatorTTL = styles.AccentStyle.Render(profileCreatorTTL)
+	profileCreatorTTL = m.HeadingStyle.Render(profileCreatorTTL)
 	profileCreator := m.profileCreatorFull()
 
 	profileEditorTTL := "Profile Editor"
-	profileEditorTTL = styles.AccentStyle.Render(profileEditorTTL)
+	profileEditorTTL = m.HeadingStyle.Render(profileEditorTTL)
 	profileEditor := m.profileEditorFull()
 
 	confirmDialogsTTL := "Confirm Dialogs"
-	confirmDialogsTTL = styles.AccentStyle.Render(confirmDialogsTTL)
+	confirmDialogsTTL = m.HeadingStyle.Render(confirmDialogsTTL)
 	confirmDialogs := m.confirmFulll()
 	view = lipgloss.JoinVertical(
 		lipgloss.Left,

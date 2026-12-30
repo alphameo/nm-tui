@@ -109,12 +109,6 @@ func (m PasswordModel) Update(msg tea.Msg) (PasswordModel, tea.Cmd) {
 func (m *PasswordModel) View() string {
 	view := m.Model.View()
 
-	if m.Visible() {
-		lipgloss.JoinHorizontal(lipgloss.Center, view, m.visibleSymbol)
-	} else {
-		lipgloss.JoinHorizontal(lipgloss.Center, view, m.invisibleSymbol)
-	}
-
 	visible := m.Styles().Focused.Text.Render(m.visibilitySymbol())
 
 	visible = zone.Mark(m.cfg.visibilityID, visible)

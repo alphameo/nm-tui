@@ -12,7 +12,6 @@ import (
 
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 type systemConfig struct {
@@ -67,7 +66,7 @@ func (s *systemState) String() string {
 	case SystemTogglingNetworking:
 		return "Toggling Networking"
 	case SystemDone:
-		return "󰄬"
+		return theme.Icons.Check
 	default:
 		return "Undefined"
 	}
@@ -103,6 +102,8 @@ type SystemModel struct {
 	sysMngr SystemManager
 
 	Style lipgloss.Style
+
+	ConnectivityStyle lipgloss.Style
 }
 
 func NewSystemModel(
@@ -121,7 +122,7 @@ func NewSystemModel(
 		netDevices:       networkDevices,
 		indicatorSpinner: s,
 		indicatorState:   SystemDone,
-		IndicatorStyle:   lipgloss.NewStyle(),
+		IndicatorStyle:   theme.DefaultStyle,
 
 		wwan:       wwan,
 		wifi:       wifi,
@@ -129,10 +130,12 @@ func NewSystemModel(
 
 		connectivity: "",
 
-		ControlsStyle: lipgloss.NewStyle().Margin(1, 0),
+		ControlsStyle: theme.DefaultStyle.Margin(1, 0),
 		sysMngr:       sysManager,
 		keys:          keyMap.system,
-		Style:         lipgloss.NewStyle(),
+
+		Style:             lipgloss.NewStyle(),
+		ConnectivityStyle: theme.BoldStyle,
 	}
 
 	focuses := make([]focus.Focusable, 4)
@@ -323,7 +326,7 @@ func (m *SystemModel) controlsView() string {
 	networking = lipgloss.JoinHorizontal(lipgloss.Center, "Networking ", networking)
 	networking = zone.Mark(systemCfg.networkingLblID, networking)
 
-	connectivity := styles.BoldStyle.Render(m.connectivity)
+	connectivity := m.ConnectivityStyle.Render(m.connectivity)
 	connectivity = fmt.Sprintf("Connectivity %s", connectivity)
 
 	togglers := lipgloss.JoinVertical(

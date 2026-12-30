@@ -14,7 +14,6 @@ import (
 	"github.com/alphameo/lazynet/internal/domain"
 	"github.com/alphameo/lazynet/internal/ui/models/focus"
 	"github.com/alphameo/lazynet/internal/ui/models/toggle"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/compositor"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
@@ -72,7 +71,9 @@ type ProfileEditorModel struct {
 	keys profileEditorKeyMap
 
 	netMngr NetworksManager
-	Style   lipgloss.Style
+
+	Style      lipgloss.Style
+	TitleStyle lipgloss.Style
 }
 
 func NewProfileEditorModel(networksManager NetworksManager) *ProfileEditorModel {
@@ -93,7 +94,9 @@ func NewProfileEditorModel(networksManager NetworksManager) *ProfileEditorModel 
 
 		keys:    keyMap.profileEditor,
 		netMngr: networksManager,
-		Style:   lipgloss.NewStyle(),
+
+		Style:      theme.OverlayStyle,
+		TitleStyle: theme.DefaultStyle,
 	}
 
 	inp := make([]focus.Focusable, 4)
@@ -238,12 +241,13 @@ func (m *ProfileEditorModel) View() string {
 	uuid := m.uuid
 	uuid = lipgloss.JoinHorizontal(lipgloss.Center, "UUID     ", uuid)
 
-	name := styles.ViewBorderedFocusable(&m.name)
+	name := m.name.View()
+	name = viewBorderedFocusable(name, m.name.Focused())
 	name = lipgloss.JoinHorizontal(lipgloss.Center, "Name     ", name)
 	name = zone.Mark(profileEditorCfg.nameID, name)
 
 	password := m.password.View()
-	password = styles.ViewInputWithValidation(
+	password = viewInputWithValidation(
 		password,
 		m.password.Focused(),
 		m.password.Err,
@@ -251,7 +255,7 @@ func (m *ProfileEditorModel) View() string {
 	password = lipgloss.JoinHorizontal(lipgloss.Center, "Password ", password)
 	password = zone.Mark(profileEditorCfg.pwID, password)
 
-	mode := styles.BoldStyle.Render(m.mode)
+	mode := theme.BoldStyle.Render(m.mode)
 	mode = lipgloss.JoinHorizontal(lipgloss.Center, "Mode     ", mode)
 
 	autoconn := m.autoconnect.View()
@@ -260,7 +264,7 @@ func (m *ProfileEditorModel) View() string {
 	autoconn = zone.Mark(profileEditorCfg.autoconnLblID, autoconn)
 
 	autoconnPrior := m.autoconnPriority.View()
-	autoconnPrior = styles.ViewInputWithValidation(
+	autoconnPrior = viewInputWithValidation(
 		autoconnPrior,
 		m.autoconnPriority.Focused(),
 		m.autoconnPriority.Err,
@@ -285,7 +289,7 @@ func (m *ProfileEditorModel) View() string {
 	)
 
 	view = m.Style.Render(view)
-	title := styles.DefaultStyle.Render(renderer.RenderTitle(profileEditorCfg.title))
+	title := theme.DefaultStyle.Render(renderer.RenderTitle(profileEditorCfg.title))
 	view = compositor.Compose(
 		title,
 		view,
@@ -301,16 +305,16 @@ func (m *ProfileEditorModel) View() string {
 
 func (m *ProfileEditorModel) connectionView() string {
 	if m.active {
-		return styles.AccentStyle.Render(" (connected)")
+		return theme.AccentStyle.Render(" (connected)")
 	}
 	return ""
 }
 
 func (m *ProfileEditorModel) hiddenView() string {
 	if m.hidden {
-		return styles.BoldStyle.Render("yes")
+		return theme.BoldStyle.Render("yes")
 	}
-	return styles.BoldStyle.Render("no")
+	return theme.BoldStyle.Render("no")
 }
 
 func (m *ProfileEditorModel) saveProfileInfoCmd() tea.Cmd {

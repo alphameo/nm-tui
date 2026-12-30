@@ -78,10 +78,11 @@ func NewMainModel(
 ) (*MainModel, error) {
 	zone.NewGlobal()
 
-	err := styles.Init(cfg)
+	t, err := styles.Init(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("style initialization: %w", err)
 	}
+	theme = t
 
 	keyMap = initKeys(*cfg.Keys)
 
@@ -89,62 +90,34 @@ func NewMainModel(
 	mainCfg.rescanInterval = time.Duration(*cfg.RescanInterval) * time.Second
 
 	connector := NewConnectorModel(networksManager)
-	connector.Style = styles.OverlayStyle
 	profileCreator := NewProfileCreatorModel(networksManager)
-	profileCreator.Style = styles.OverlayStyle
 	hotspotCreator := NewHotspotCreatorModel(networksManager)
-	hotspotCreator.Style = styles.OverlayStyle
 	profileEditor := NewProfileEditorModel(networksManager)
-	profileEditor.Style = styles.OverlayStyle
 	deviceInfo := NewDeviceInfoModel(sysManager)
-	deviceInfo.Style = styles.OverlayStyle
-
 	available := NewAvailableNetworksModel(networksManager)
-	available.focusedStyle = styles.BorderedFocusedStyle
-	available.bluredStyle = styles.BorderedStyle
-	available.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
-
 	profiles := NewNetworkProfilesModel(networksManager)
-	profiles.focusedStyle = styles.BorderedFocusedStyle
-	profiles.bluredStyle = styles.BorderedStyle
-	profiles.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
-
 	networks := NewNetworksModel(available, profiles, networksManager, portalOpener)
-	networks.IndicatorStyle = styles.DefaultStyle
-
 	netDevices := NewNetworkDevicesModel(sysManager)
-	netDevices.focusedStyle = styles.BorderedFocusedStyle
-	netDevices.bluredStyle = styles.BorderedStyle
-	netDevices.SetTableStyles(styles.TableStyles, styles.DataTableStyles)
 
 	system := NewSystemModel(netDevices, sysManager)
-	system.IndicatorStyle = styles.DefaultStyle
-	system.ControlsStyle = lipgloss.NewStyle().Margin(1, 0)
 
-	tabContentBorder := tabview.DefaultContentBorder(styles.Border)
-	tabContentStyle := styles.DefaultStyle.Border(tabContentBorder)
-	networks.Style = tabContentStyle
-	system.Style = tabContentStyle
-
+	networks.Style = theme.TabContentStyle
+	system.Style = theme.TabContentStyle
 	tabs := tabview.New([]tabview.Tab{
 		{Title: networks.Title(), Content: tabview.Bind(&networks)},
 		{Title: system.Title(), Content: tabview.Bind(&system)},
 	})
-	tabs.SetStyles(styles.TabViewStyles)
+	tabs.SetStyles(theme.TabViewStyles)
 	tabs.Keys = keyMap.tabs
 
-	notifStyle := lipgloss.NewStyle().Inherit(styles.NotifBorderedStyle)
-	n := Notification{style: notifStyle, closeTime: mainCfg.notificationCloseTime}
+	notification := NewNotification(mainCfg.notificationCloseTime)
 
-	confirmStyle := styles.OverlayStyle
-	confirm := NewConfirmModel(confirmStyle)
-
+	confirm := NewConfirmModel()
 	help := NewHelpModel()
-	help.FullStyle = styles.OverlayStyle
 
 	return &MainModel{
 		tabs:         tabs,
-		notification: n,
+		notification: notification,
 		confirm:      confirm,
 
 		networks: networks,

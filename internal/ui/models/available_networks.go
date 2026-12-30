@@ -3,6 +3,7 @@ package models
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"strconv"
 
 	"charm.land/bubbles/v2/key"
@@ -10,7 +11,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
 
@@ -79,8 +79,13 @@ type AvailableNetworksModel struct {
 
 	netMngr NetworksManager
 
-	focusedStyle lipgloss.Style
-	bluredStyle  lipgloss.Style
+	FocusedStyle lipgloss.Style
+	BluredStyle  lipgloss.Style
+
+	TitleColor color.Color
+
+	IconActive string
+	IconSaved  string
 }
 
 func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetworksModel {
@@ -98,8 +103,8 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 		Width: len(availableNetworksCfg.securityColTitle),
 	}
 	cols[availableNetworksCfg.signalColIdx] = table.Column{
-		Title: styles.SymbolSignal,
-		Width: max(availableNetworksCfg.minSignalColWidth, len(styles.SymbolSignal)),
+		Title: theme.Icons.Signal,
+		Width: max(availableNetworksCfg.minSignalColWidth, len(theme.Icons.Signal)),
 	}
 	cols[availableNetworksCfg.modeColIdx] = table.Column{
 		Title: availableNetworksCfg.modeColTitle,
@@ -124,24 +129,32 @@ func NewAvailableNetworksModel(networksManager NetworksManager) *AvailableNetwor
 	)
 
 	model := &AvailableNetworksModel{
-		table:              t,
-		focusedTableStyles: table.DefaultStyles(),
-		bluredTableStyles:  table.DefaultStyles(),
+		table: t,
 
 		keys:         keyMap.availableNetworks,
 		netMngr:      networksManager,
-		focusedStyle: lipgloss.NewStyle(),
-		bluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: theme.BorderedAccentStyle,
+		BluredStyle:  theme.BorderedStyle,
+
+		TitleColor: theme.AccentColor,
+
+		IconActive: theme.Icons.Check,
+		IconSaved:  theme.Icons.Saved,
 	}
+
+	model.SetTableStyles(
+		theme.TableStyles,
+		theme.DataTableStyles,
+	)
 
 	return model
 }
 
 func (m *AvailableNetworksModel) Resize(width, height int) {
-	m.focusedStyle = sizedStyle(m.focusedStyle, width, height)
-	m.bluredStyle = sizedStyle(m.bluredStyle, width, height)
+	m.FocusedStyle = sizedStyle(m.FocusedStyle, width, height)
+	m.BluredStyle = sizedStyle(m.BluredStyle, width, height)
 
-	width, height = innerSize(m.focusedStyle, width, height)
+	width, height = innerSize(m.FocusedStyle, width, height)
 
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)
@@ -162,9 +175,9 @@ func (m *AvailableNetworksModel) Resize(width, height int) {
 	m.table.UpdateViewport()
 }
 
-func (m *AvailableNetworksModel) Width() int { return m.focusedStyle.GetWidth() }
+func (m *AvailableNetworksModel) Width() int { return m.FocusedStyle.GetWidth() }
 
-func (m *AvailableNetworksModel) Height() int { return m.focusedStyle.GetHeight() }
+func (m *AvailableNetworksModel) Height() int { return m.FocusedStyle.GetHeight() }
 
 func (m *AvailableNetworksModel) Focused() bool { return m.focus }
 
@@ -183,9 +196,9 @@ func (m *AvailableNetworksModel) Blur() {
 
 func (m *AvailableNetworksModel) activeStyle() *lipgloss.Style {
 	if m.focus {
-		return &m.focusedStyle
+		return &m.FocusedStyle
 	}
-	return &m.bluredStyle
+	return &m.BluredStyle
 }
 
 func (m *NetworkProfilesModel) UpdateTable() {
@@ -250,7 +263,7 @@ func (m *AvailableNetworksModel) View() string {
 		"Available networks",
 		"1",
 		*style,
-		styles.AccentColor,
+		m.TitleColor,
 	)
 	return view
 }
@@ -260,9 +273,9 @@ func (m *AvailableNetworksModel) setAvailable(list []AvailableNetwork, err error
 	for _, net := range list {
 		var state string
 		if net.Active {
-			state = styles.SymbolCheck
+			state = m.IconActive
 		} else if net.ProfileExists {
-			state = styles.SymbolSaved
+			state = m.IconSaved
 		}
 		row := make([]string, 8)
 		row[availableNetworksCfg.stateColIdx] = state

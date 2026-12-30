@@ -3,13 +3,13 @@ package models
 import (
 	"context"
 	"fmt"
+	"image/color"
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/alphameo/lazynet/internal/ui/styles"
 	"github.com/alphameo/lazynet/internal/ui/tools/renderer"
 )
 
@@ -31,8 +31,13 @@ type NetworkProfilesModel struct {
 
 	netMngr NetworksManager
 
-	focusedStyle lipgloss.Style
-	bluredStyle  lipgloss.Style
+	FocusedStyle lipgloss.Style
+	BluredStyle  lipgloss.Style
+
+	TitleColor color.Color
+
+	IconActive    string
+	IconAvailable string
 }
 
 type networkProfilesConfig struct {
@@ -91,24 +96,32 @@ func NewNetworkProfilesModel(networksManager NetworksManager) *NetworkProfilesMo
 	t := table.New(table.WithColumns(cols))
 
 	model := &NetworkProfilesModel{
-		table:              t,
-		focusedTableStyles: table.DefaultStyles(),
-		bluredTableStyles:  table.DefaultStyles(),
+		table: t,
 
 		keys:         keyMap.networkProfiles,
 		netMngr:      networksManager,
-		focusedStyle: lipgloss.NewStyle(),
-		bluredStyle:  lipgloss.NewStyle(),
+		FocusedStyle: theme.BorderedAccentStyle,
+		BluredStyle:  theme.BorderedStyle,
+
+		TitleColor: theme.AccentColor,
+
+		IconActive:    theme.Icons.Check,
+		IconAvailable: theme.Icons.Available,
 	}
+
+	model.SetTableStyles(
+		theme.TableStyles,
+		theme.DataTableStyles,
+	)
 
 	return model
 }
 
 func (m *NetworkProfilesModel) Resize(width, height int) {
-	m.focusedStyle = sizedStyle(m.focusedStyle, width, height)
-	m.bluredStyle = sizedStyle(m.bluredStyle, width, height)
+	m.FocusedStyle = sizedStyle(m.FocusedStyle, width, height)
+	m.BluredStyle = sizedStyle(m.BluredStyle, width, height)
 
-	width, height = innerSize(m.focusedStyle, width, height)
+	width, height = innerSize(m.FocusedStyle, width, height)
 
 	m.table.SetWidth(width)
 	m.table.SetHeight(height)
@@ -129,9 +142,9 @@ func (m *NetworkProfilesModel) Resize(width, height int) {
 	m.table.UpdateViewport()
 }
 
-func (m *NetworkProfilesModel) Width() int { return m.focusedStyle.GetWidth() }
+func (m *NetworkProfilesModel) Width() int { return m.FocusedStyle.GetWidth() }
 
-func (m *NetworkProfilesModel) Height() int { return m.focusedStyle.GetHeight() }
+func (m *NetworkProfilesModel) Height() int { return m.FocusedStyle.GetHeight() }
 
 func (m *NetworkProfilesModel) Focus() tea.Cmd {
 	m.focus = true
@@ -152,9 +165,9 @@ func (m *NetworkProfilesModel) Focused() bool {
 
 func (m *NetworkProfilesModel) activeStyle() *lipgloss.Style {
 	if m.focus {
-		return &m.focusedStyle
+		return &m.FocusedStyle
 	}
-	return &m.bluredStyle
+	return &m.BluredStyle
 }
 
 func (m *AvailableNetworksModel) UpdateTable() {
@@ -214,7 +227,7 @@ func (m *NetworkProfilesModel) View() string {
 		"Network profiles",
 		"2",
 		*style,
-		styles.AccentColor,
+		m.TitleColor,
 	)
 	return view
 }
@@ -224,9 +237,9 @@ func (m *NetworkProfilesModel) setProfiles(list []NetworkProfileShort, err error
 	for _, profile := range list {
 		var stateIcon string
 		if profile.Active {
-			stateIcon = styles.SymbolCheck
+			stateIcon = m.IconActive
 		} else if profile.Available {
-			stateIcon = styles.SymbolAvailable
+			stateIcon = m.IconAvailable
 		}
 		row := make([]string, 5)
 		row[networkProfilesCfg.uuidColIdx] = profile.UUID

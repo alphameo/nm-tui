@@ -2,19 +2,18 @@ package models
 
 import (
 	"github.com/alphameo/lazynet/internal/domain"
-	"github.com/alphameo/lazynet/internal/ui/styles"
 )
 
 func ConvertNetworkMode(mode domain.NetworkMode) string {
 	switch mode {
 	case domain.NetworkAccessPoint:
-		return styles.SymbolAccessPoint
+		return theme.Icons.AccessPoint
 	case domain.NetworkInfra:
-		return styles.SymbolInfra
+		return theme.Icons.Infra
 	case domain.NetworkMesh:
-		return styles.SymbolMesh
+		return theme.Icons.Mesh
 	case domain.NetworkAdHoc:
-		return styles.SymbolAdHoc
+		return theme.Icons.AdHoc
 	default:
 		return "?"
 	}
