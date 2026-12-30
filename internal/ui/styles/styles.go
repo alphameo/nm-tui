@@ -44,7 +44,7 @@ type Styles struct {
 	DataTableStyles table.Styles
 
 	InputStyles textinput.Styles
-	InputCursor tea.CursorShape
+	inputCursor tea.CursorShape
 
 	ToggleStyles toggle.Styles
 
@@ -58,11 +58,8 @@ type Styles struct {
 }
 
 func Init(cfg config.Config) (Styles, error) {
-	t := Styles{
-		Border:  lipgloss.RoundedBorder(),
-		Spinner: spinner.Line,
-	}
-	if err := t.initOptions(*cfg.Icons); err != nil {
+	t := Styles{}
+	if err := t.initIcons(*cfg.Icons); err != nil {
 		return Styles{}, err
 	}
 	if err := t.initColors(*cfg.Colors); err != nil {
@@ -150,7 +147,7 @@ func (s *Styles) inputStyles() textinput.Styles {
 		},
 		Cursor: textinput.CursorStyle{
 			Color: s.TextColor,
-			Shape: s.InputCursor,
+			Shape: s.inputCursor,
 			Blink: true,
 		},
 	}
@@ -175,14 +172,14 @@ func (s *Styles) helpStyles() help.Styles {
 	return style
 }
 
-func (s *Styles) initOptions(icons config.IconConfig) error {
-	border, err := resolveBorderStyle(*icons.BorderStyle)
+func (s *Styles) initIcons(icons config.IconConfig) error {
+	border, err := resolveBorder(*icons.BorderStyle)
 	if err != nil {
 		return err
 	}
 	s.Border = border
 
-	spinner, err := resolveSpinnerStyle(*icons.SpinnerStyle)
+	spinner, err := resolveSpinner(*icons.SpinnerStyle)
 	if err != nil {
 		return err
 	}
@@ -192,7 +189,7 @@ func (s *Styles) initOptions(icons config.IconConfig) error {
 	if err != nil {
 		return err
 	}
-	s.InputCursor = cursor
+	s.inputCursor = cursor
 
 	s.Icons = newIcons(icons)
 
@@ -286,7 +283,7 @@ func resolveCfgColor(cfgColor, termFG string) (string, error) {
 	return "", fmt.Errorf("color not resolved: %q", cfgColor)
 }
 
-func resolveBorderStyle(borderStyle string) (lipgloss.Border, error) {
+func resolveBorder(borderStyle string) (lipgloss.Border, error) {
 	switch borderStyle {
 	case config.BorderASCII:
 		return lipgloss.ASCIIBorder(), nil
@@ -312,7 +309,7 @@ func resolveBorderStyle(borderStyle string) (lipgloss.Border, error) {
 	}
 }
 
-func resolveSpinnerStyle(spinnerStyle string) (spinner.Spinner, error) {
+func resolveSpinner(spinnerStyle string) (spinner.Spinner, error) {
 	switch spinnerStyle {
 	case config.SpinnerLine:
 		return spinner.Line, nil
